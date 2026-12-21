@@ -892,7 +892,8 @@ function renderResult(){
       </div></div>`,
     () => { $('#againBtn').onclick = renderIntro; $('#saveBtn').onclick = () => saveCard(r, false);
       if (navigator.canShare) { const sb = $('#shareBtn'); sb.hidden = false; sb.onclick = () => saveCard(r, true); } bindMag();
-      if (motion) gsap.from('.stamp', {rotation:-25, scale:1.6, opacity:0, duration:.9, ease:'back.out(1.6)', delay:.1}); });
+      if (motion) gsap.from('.stamp', {rotation:-25, scale:1.6, opacity:0, duration:.9, ease:'back.out(1.6)', delay:.1});
+      setTimeout(() => getCard(r), 1200); }); // 印章動畫後先在背景把結果卡做好，按下載時不用等
   scrollToEl($('#quiz'));
 }
 
@@ -902,7 +903,13 @@ function wrapText(ctx, text, x, y, maxW, lh){
   for (const ch of text){ if (ctx.measureText(line+ch).width > maxW){ lines.push(line); line = ch; } else line += ch; }
   lines.push(line); lines.forEach((l,i) => ctx.fillText(l, x, y + i*lh)); return y + lines.length*lh;
 }
-async function saveCard(r, share){
+// 產圖（手機上 PNG 編碼約 1 秒）先做好存起來；同一個結果只做一次
+let cardCache = null;
+function getCard(r){
+  if (!cardCache || cardCache.r !== r) cardCache = {r, p:makeCard(r)};
+  return cardCache.p;
+}
+async function makeCard(r){
   await document.fonts.ready;
   const W=1080, H=1500, c=document.createElement('canvas'); c.width=W; c.height=H;
   const x=c.getContext('2d'), F='"Noto Serif TC", serif', ES='"IM Fell English SC", serif';
@@ -927,7 +934,10 @@ async function saveCard(r, share){
   x.fillStyle='#1f1d1a'; x.font=`400 30px ${F}`;
   x.fillText('紙上征途：吉訶德大人的文學冒險', W/2, H-145);
   x.fillText('國立臺灣文學館 D 展廳｜2026.12.15－2027.03.21', W/2, H-100);
-  const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+async function saveCard(r, share){
+  const blob = await getCard(r);
   const file = new File([blob], 'my-quixote.png', {type:'image/png'});
   // 分享：開手機分享選單（可傳 LINE、IG）；下載：直接存檔，並顯示圖片讓手機可長按存到相簿
   if (share && navigator.canShare && navigator.canShare({files:[file]})){
