@@ -1,0 +1,4 @@
+# 只發布網站本體（index.html、img/）；工作檔不上傳
+art/
+TASK_STATE*.md
+index-v2.html

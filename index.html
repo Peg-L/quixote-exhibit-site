@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>你是哪一種吉訶德？｜紙上征途：吉訶德大人的文學冒險</title>
+<meta name="description" content="1605 年出發的騎士，421 年後來到臺南。7 題測出你是哪一種吉訶德，再到國立臺灣文學館找你的命定展品。2026/12/15–2027/3/21。">
+<meta property="og:title" content="你是哪一種吉訶德？｜紙上征途特展">
+<meta property="og:description" content="7 題測出你的騎士類型，再到臺南找你的命定展品。2026/12/15–2027/3/21 國立臺灣文學館 D 展廳。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://peg-l.github.io/quixote-exhibit-site/">
+<meta name="theme-color" content="#f1eee6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1eee6; --paper2:#e6e1d4; --paper3:#fbf8f1; --line:#8a8780; --ink:#1f1d1a; --ink2:#55524b;
+  --sky:#7d98b6; --sand:#c98f5b; --coral:#c4553f; --wood:#e2853e; --ochre:#e9b86a;
+  --red:#9b2f1a; --stage:#2b2a2e;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --es:"IM Fell English SC","Noto Serif TC","Times New Roman",serif; /* 中文字退回思源宋體，不用系統字型 */
+  --esi:"IM Fell English","Noto Serif TC","Times New Roman",serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.8;overflow-x:hidden}
+a{color:var(--coral)}
+button{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.3;margin:0 0 .4em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.es{font-family:var(--es);letter-spacing:.08em;color:var(--ink2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+section{position:relative}
+.demo-tag{position:absolute;z-index:6;font-size:.7rem;padding:2px 8px;background:rgba(31,29,26,.72);color:#f1eee6;letter-spacing:.04em;pointer-events:none}
+
+/* 紙紋：整頁疊一層雜訊 */
+.grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:90;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 緞帶標題 */
+.ribbon{display:inline-block;position:relative;background:var(--coral);color:#fff;font-family:var(--es);
+  font-size:clamp(.85rem,2.4vw,1rem);letter-spacing:.14em;padding:.2em 1.2em;margin-bottom:1em;z-index:1}
+.ribbon::before,.ribbon::after{content:"";position:absolute;top:.35em;width:1em;height:100%;background:#8e3626;z-index:-1}
+.ribbon::before{left:-.7em;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,35% 50%)}
+.ribbon::after{right:-.7em;clip-path:polygon(0 0,100% 0,65% 50%,100% 100%,0 100%)}
+.h2{font-size:clamp(2rem,6vw,4.2rem);font-weight:900;letter-spacing:.02em;line-height:1.15}
+
+.btn{display:inline-flex;align-items:center;gap:.5em;font-weight:700;padding:.85em 1.6em;border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;border-radius:999px;transition:background .25s,color .25s;will-change:transform}
+.btn:hover{background:var(--coral);border-color:var(--coral)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+
+/* 撕紙邊 */
+.tear{position:absolute;left:0;right:0;top:1px;height:42px;transform:translateY(-100%);z-index:4;pointer-events:none;
+  filter:drop-shadow(0 -4px 5px rgba(40,25,10,.16))}
+.tear svg{display:block;width:100%;height:100%}
+
+/* ---------- 導覽列 ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+  padding:14px clamp(16px,3vw,36px);color:var(--ink);pointer-events:none;transition:color .3s}
+.nav.dark{color:var(--paper)}
+/* 手機：導覽列加底色，不壓在內容上 */
+@media(max-width:760px){.nav{background:linear-gradient(var(--paper) 62%,rgba(241,238,230,0));padding-bottom:22px}
+  .nav.dark{background:linear-gradient(var(--stage) 62%,rgba(43,42,46,0))}}
+.nav a{color:inherit;text-decoration:none;pointer-events:auto}
+.nav .logo{font-weight:900;letter-spacing:.2em}
+.nav ul{display:flex;gap:clamp(12px,2.4vw,28px);list-style:none;margin:0;padding:0;font-size:.9rem}
+@media(max-width:620px){.nav ul li:nth-child(n+3){display:none}}
+.progressbar{position:fixed;left:0;top:0;height:2px;width:100%;background:var(--coral);transform-origin:0 50%;transform:scaleX(0);z-index:51}
+
+/* ---------- 載入畫面 ---------- */
+#loader{position:fixed;inset:0;z-index:100;animation:ldfail .01s 7s forwards}
+@keyframes ldfail{to{visibility:hidden;opacity:0}}
+html.static #loader{display:none}
+.ld-half{position:absolute;inset:0;background:var(--paper)}
+.ld-in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px}
+.ld-yr{font-family:var(--es);font-size:clamp(5rem,22vw,13rem);line-height:1;letter-spacing:.04em}
+.ld-in p{margin:0;color:var(--ink2);letter-spacing:.2em;font-size:clamp(.8rem,2.6vw,1rem)}
+.ld-bar{width:min(320px,60vw);height:1px;background:var(--line);margin:14px auto 0;transform-origin:0 50%}
+
+/* ---------- 開場：拱門與紙雕景深 ---------- */
+.hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--paper)} /* relative：讓開場圖層被裁切，手機頁面才不會被撐寬 */
+.scene{position:absolute;inset:0}
+.layer{position:absolute;inset:0;will-change:transform;transform-origin:50% 85%}
+.layer > .st{position:absolute;inset:-3% -4%;width:108%;height:106%;will-change:transform;container-type:size}
+/* 16:9 舞台：等同 cover、底部對齊，元素位置用舞台的 % 定位，各層才對得齊 */
+.pstage{position:absolute;left:50%;bottom:0;width:max(100cqw,177.78cqh);aspect-ratio:16/9;transform:translateX(-50%);
+  --wx:61%; --rx:35%; --rw:17%}
+.pstage img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+.pstage .full{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.pstage .sky{transform:scaleX(-1)} /* 太陽移到左邊，不被風車擋住 */
+.pstage .wm{width:8.66%;left:calc(var(--wx) - 4.33%);bottom:24%}
+.pstage .sails{width:16%;left:calc(var(--wx) - 8.2%);top:39.7%}
+/* 風車整組（塔身＋扇葉）以塔底為中心縮放，手機用 */
+.pstage .wmg{position:absolute;inset:0;transform-origin:var(--wx) 76%;scale:var(--ws,1)}
+.pstage .riders{width:var(--rw);left:var(--rx);bottom:12%}
+.layer.paper .pstage{filter:drop-shadow(0 -6px 9px rgba(50,30,12,.28))}
+@media(max-width:760px){.layer.paper .pstage{filter:drop-shadow(0 -3px 5px rgba(50,30,12,.25))}
+  .pstage{--wx:52%; --ws:.72; --rx:40%; --rw:11.5%}}
+.frame{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.arch{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(40vw,64vh);height:min(78vh,108vw);
+  border-radius:50% 50% 0 0 / 34% 34% 0 0;box-shadow:0 0 0 300vmax var(--paper)}
+.arch::before,.arch::after{content:"";position:absolute;border:1.5px solid var(--line);border-bottom:0;border-radius:inherit;inset:-16px -16px 0}
+.arch::after{inset:-30px -30px 0;border:1px dashed var(--line);border-bottom:0}
+.shelf{position:absolute;bottom:0;height:62vh;width:12vw;opacity:.38}
+.shelf.l{left:1.5vw}.shelf.r{right:1.5vw}
+.hero-ui{position:absolute;inset:0;pointer-events:none}
+.hero-ui > *{pointer-events:auto}
+.title-v{position:absolute;left:calc(50% - min(20vw,32vh) - clamp(110px,13vw,210px));top:50%;transform:translateY(-46%);
+  display:flex;gap:14px;align-items:flex-start}
+.title-v h1{writing-mode:vertical-rl;font-size:clamp(3.4rem,7.4vw,7.4rem);font-weight:900;letter-spacing:.12em;margin:0;line-height:1}
+.title-v .sub{writing-mode:vertical-rl;font-weight:700;letter-spacing:.3em;font-size:clamp(.9rem,1.4vw,1.15rem);
+  border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);padding:.6em .3em;margin-top:.4em}
+.chars{display:inline-block;overflow:hidden;vertical-align:top}
+.chars > span{display:inline-block}
+.info{position:absolute;right:calc(50% - min(20vw,32vh) - clamp(150px,17vw,300px));top:50%;transform:translateY(-50%);width:clamp(140px,15vw,250px)}
+.info .es{display:block;font-size:.85rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.3em 0;margin-bottom:14px}
+.dates{font-family:var(--es);font-size:clamp(2rem,3.6vw,3.4rem);line-height:1}
+.dates i{font-style:normal;color:var(--coral);display:block;font-size:.5em;margin:.25em 0}
+.info small{display:block;color:var(--ink2);margin-top:10px;line-height:1.6}
+.info b{display:block;margin-top:4px}
+.info .btn{margin-top:18px;font-size:.92rem}
+.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;color:#fff;font-size:.78rem;letter-spacing:.3em;
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.scroll-hint::after{content:"";width:1px;height:38px;background:linear-gradient(#fff,transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.scene-caption{position:absolute;left:0;right:0;top:9%;text-align:center;color:#fff;opacity:0;z-index:3;pointer-events:none;
+  text-shadow:0 2px 14px rgba(30,40,60,.45);padding:0 20px}
+.scene-caption b{display:block;font-size:clamp(1.8rem,5.4vw,4rem);font-weight:900;letter-spacing:.06em;line-height:1.3}
+.scene-caption span{font-family:var(--esi);font-style:italic;font-size:clamp(1rem,2vw,1.4rem)}
+@media(max-width:760px){
+  .arch{width:82vw;height:min(64svh,140vw)}
+  .shelf{display:none}
+  /* 手機：提示字加深色底、去掉下滴線，放在騎士腳下、說明標籤上方 */
+  .scroll-hint{bottom:44px;background:rgba(31,29,26,.55);padding:5px 14px;border-radius:99px;letter-spacing:.2em;white-space:nowrap;text-shadow:none}
+  .scroll-hint::after{display:none}
+  .title-v{left:0;right:0;top:6svh;transform:none;flex-direction:column;align-items:center;gap:4px;text-align:center}
+  .title-v h1{writing-mode:horizontal-tb;font-size:clamp(3rem,15vw,4.4rem);letter-spacing:.1em}
+  .title-v .sub{writing-mode:horizontal-tb;border:0;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:.2em .8em;letter-spacing:.2em}
+  .info{right:auto;left:0;width:100%;top:calc(6svh + clamp(3rem,15vw,4.4rem) + 64px);transform:none;text-align:center}
+  .info .es,.info small,.info .btn{display:none}
+  .dates{font-size:1.6rem;display:flex;justify-content:center;gap:.4em;align-items:baseline}
+  .dates i{display:inline;margin:0}
+  .info b{font-size:.9rem}
+}
+
+/* ---------- 序章 ---------- */
+.prologue{background:var(--paper);padding:clamp(90px,14vw,180px) 0 clamp(70px,10vw,120px);z-index:5}
+.prologue .big{font-size:clamp(1.5rem,3.7vw,3.1rem);font-weight:700;line-height:1.65;max-width:22em;margin:0}
+.prologue .big em{font-style:normal;color:var(--coral)}
+.quote-es{font-family:var(--esi);font-style:italic;color:var(--ink2);margin-top:28px;font-size:clamp(.95rem,1.6vw,1.15rem)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(50px,8vw,100px);border-top:1.5px solid var(--ink)}
+.stat{padding:22px 12px 0 0}
+.stat + .stat{border-left:1px solid var(--line);padding-left:clamp(12px,2.6vw,30px)}
+.stat b{display:block;font-family:var(--es);font-size:clamp(2.6rem,8vw,6.4rem);line-height:1;font-weight:400}
+.stat span{color:var(--ink2);font-size:clamp(.78rem,1.6vw,1rem)}
+
+.marquee{overflow:hidden;white-space:nowrap;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:.5em 0;
+  background:var(--paper);position:relative;z-index:5}
+.marquee .track{display:inline-block;font-family:var(--es);font-size:clamp(1.4rem,4vw,2.8rem);letter-spacing:.06em;will-change:transform}
+.marquee .track span{margin:0 .5em}
+/* 中文改用網站標題的思源宋體粗體（英文字型沒有中文字，原本會退回系統字型） */
+.marquee .track .zh{font-family:var(--serif);font-weight:900;letter-spacing:.12em;font-size:.92em}
+.marquee .track i{font-style:normal;color:var(--coral)}
+
+/* ---------- 抽書目錄 ---------- */
+.library{background:var(--paper);padding:clamp(80px,10vw,140px) 0 clamp(110px,12vw,160px);z-index:5}
+.lib-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin-top:40px;align-items:end} /* minmax(0)：書架太寬時在框內橫捲，不撐寬手機頁面 */
+@media(min-width:960px){.lib-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:48px}}
+.shelf-wrap{position:relative;padding-top:60px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.shelf-wrap::-webkit-scrollbar{display:none}
+.books{display:flex;align-items:flex-end;gap:3px;min-width:max-content;padding:0 6px;position:relative}
+.plank{height:18px;background:linear-gradient(#b97f4d,#8e5a31);box-shadow:0 8px 14px rgba(60,35,15,.3);border-radius:2px;margin-top:-1px;position:relative;z-index:2}
+.book{--h:260px;--w:54px;--c:#e2853e;--t:#1f1d1a;width:var(--w);height:var(--h);background:var(--c);color:var(--t);border:1.5px solid var(--ink);
+  border-radius:3px 3px 0 0;cursor:pointer;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;
+  transition:transform .55s var(--ease),filter .3s;box-shadow:inset -6px 0 0 rgba(0,0,0,.08),inset 3px 0 0 rgba(255,255,255,.18)}
+.book::before,.book::after{content:"";position:absolute;left:0;right:0;height:7px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.55}
+.book::before{top:44px}.book::after{bottom:16px}
+.book .n{font-family:var(--es);font-size:.85rem;letter-spacing:.05em}
+.book .t{writing-mode:vertical-rl;font-weight:700;letter-spacing:.14em;font-size:.95rem;margin-top:14px;line-height:1.2}
+.books.entering .book{transition:none}
+.book:hover{transform:translateY(-14px)}
+.book.on{transform:translateY(-46px) rotate(-2deg)}
+.books.picked .book:not(.on){filter:saturate(.6) brightness(.95)}
+.book:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+.page{position:relative;background:var(--paper3);border:1px solid #d8d2c3;padding:clamp(26px,3.4vw,44px);min-height:340px;display:flex;flex-direction:column;
+  box-shadow:0 1px 0 #e3ddcf,0 3px 0 #d8d2c3,0 5px 0 #cfc8b7,0 24px 40px -18px rgba(60,40,20,.35);transform-origin:0 50%;perspective:1200px}
+.page::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 33px,rgba(138,135,128,.14) 33px 34px);pointer-events:none}
+.page > *{position:relative}
+.page .pno{font-family:var(--es);color:var(--coral);letter-spacing:.18em}
+.page h3{font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:900;margin:.3em 0 .6em;line-height:1.35;min-height:2.7em} /* 固定預留兩行，換章時卡片高度不變 */
+.page p{margin:0;font-size:1.08rem;line-height:1.75;min-height:5.25em}
+.page q{quotes:"「" "」"}
+.page .pager{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:30px;font-family:var(--es);color:var(--ink2)}
+.page .pager button{background:none;border:1px solid var(--line);border-radius:999px;width:42px;height:42px;cursor:pointer;font-size:1.1rem}
+.page .pager button:hover{background:var(--ink);color:var(--paper)}
+.src{font-size:.85rem;color:var(--ink2);margin-top:28px}
+
+/* ---------- 測驗：剪影牆＋游標光源 ---------- */
+.quiz{--lx:50%;--ly:42%;--sk:0deg;--sx:0px;background:var(--red);color:#fff7ee;min-height:100vh;min-height:100svh;
+  padding:clamp(90px,10vw,130px) 0 clamp(200px,24vw,300px);overflow:hidden;z-index:5}
+.quiz .light{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle 75vmax at var(--lx) var(--ly),#f6a36a 0%,#ec7444 12%,#d4532f 32%,#b33d22 52%,var(--red) 74%)}
+.quiz .ribbon{background:var(--ink)}
+.quiz .ribbon::before,.quiz .ribbon::after{background:#000}
+.quiz .es{color:#ffd9c2}
+.wall{position:absolute;left:0;right:0;bottom:0;height:clamp(170px,22vw,300px);pointer-events:none}
+.wall svg{position:absolute;inset:0;width:100%;height:100%}
+.wall .shadow{opacity:.5;filter:blur(5px);transform-origin:50% 100%;transform:translateX(var(--sx)) skewX(var(--sk)) scaleY(1.08)}
+.quiz .wrap{position:relative;z-index:2}
+.qz{max-width:900px;min-height:420px}
+.qz-head{display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:var(--es);letter-spacing:.16em;color:#ffd9c2;margin-bottom:22px}
+.dots{display:flex;gap:8px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid #ffd9c2;transition:background .3s}
+.dots i.on{background:#ffd9c2}
+.qz-q{font-size:clamp(1.8rem,5vw,3.4rem);font-weight:900;line-height:1.3;margin:0 0 .9em;letter-spacing:.02em;min-height:2.6em;display:flex;align-items:flex-end}
+.opts{display:grid;gap:12px}
+@media(min-width:760px){.opts{grid-template-columns:1fr 1fr}}
+.opt{display:flex;gap:14px;align-items:baseline;text-align:left;padding:1em 1.2em;background:rgba(20,6,2,.28);color:#fff7ee;
+  border:1px solid rgba(255,220,200,.38);cursor:pointer;border-radius:4px;font-size:clamp(1rem,1.9vw,1.15rem);line-height:1.5;
+  transition:background .25s,border-color .25s}
+.opt b{font-family:var(--es);color:#ffd9c2;font-weight:400;min-width:1.2em}
+.opt:hover,.opt:focus-visible{background:rgba(20,6,2,.6);border-color:#fff7ee;outline:none}
+.qz.locked .opt{pointer-events:none}
+.qz .btn{background:#fff7ee;color:var(--ink);border-color:#fff7ee}
+.qz .btn:hover{background:var(--ink);color:#fff7ee;border-color:var(--ink)}
+.qz .btn.ghost{background:transparent;color:#fff7ee}
+.qz .btn.ghost:hover{background:#fff7ee;color:var(--ink)}
+.qz-intro .big{font-size:clamp(2.4rem,8vw,6rem);font-weight:900;line-height:1.1;margin:0 0 .3em}
+.qz-intro p{font-size:clamp(1rem,2vw,1.25rem);max-width:30em}
+.kbd{font-size:.8rem;color:#ffd9c2;margin-top:18px}
+@media(pointer:coarse){.kbd{display:none}}
+.res{display:grid;gap:28px;align-items:start}
+@media(min-width:760px){.res{grid-template-columns:240px 1fr;gap:44px}}
+.stamp{width:min(240px,60vw);aspect-ratio:5/6;border:10px solid var(--ink);position:relative;display:grid;place-items:center;
+  background:conic-gradient(from 90deg at 50% 50%,var(--ochre) 0 25%,var(--wood) 0 50%,var(--ochre) 0 75%,var(--wood) 0);
+  box-shadow:0 14px 30px rgba(0,0,0,.3);transform:rotate(-3deg)}
+.stamp::before{content:"";position:absolute;left:10px;top:12px;bottom:12px;width:36px;background:repeating-linear-gradient(transparent 0 12px,var(--ink) 12px 15px);opacity:.85}
+.stamp span{font-size:clamp(7rem,20vw,9.5rem);font-weight:900;color:var(--ink);line-height:1;position:relative}
+.stamp small{position:absolute;bottom:-38px;left:0;right:0;text-align:center;font-family:var(--es);letter-spacing:.3em;color:#fff7ee}
+.res .tag{color:#ffd9c2;letter-spacing:.12em}
+.res h3{font-size:clamp(2.2rem,6vw,4rem);font-weight:900;margin:.1em 0 .1em}
+.res .box{border:1px dashed rgba(255,220,200,.6);padding:12px 16px;margin:14px 0;background:rgba(20,6,2,.18)}
+.res .box b{color:#ffd9c2}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+#cardPreview{max-width:260px;margin-top:16px;display:none;border:1px solid rgba(255,255,255,.4)}
+.save-tip{display:none;font-size:.85rem;color:#ffd9c2;margin-top:8px}
+
+/* ---------- 封蠟密函 ---------- */
+.stage{--sx:50%;--sy:30%;background:var(--stage);color:#f1eee6;padding:clamp(90px,10vw,140px) 0 clamp(110px,12vw,160px);z-index:5;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle 46vmax at var(--sx) var(--sy),rgba(255,248,228,.17),rgba(255,248,228,.04) 55%,transparent 72%);transition:background .2s}
+.stage .es{color:#cfc9bb}
+.stage .wrap{position:relative;z-index:1}
+.cover{display:none}
+html.motion .cover{display:block;position:absolute;inset:0;z-index:8;pointer-events:none}
+.cover .half{position:absolute;inset:0;background:var(--paper);will-change:transform}
+.cover .half .msg{position:absolute;top:min(30vh,260px);left:0;right:0;text-align:center;color:var(--ink)}
+.cover .half .msg b{display:block;font-size:clamp(2rem,6vw,4.6rem);font-weight:900;letter-spacing:.1em}
+.cover .half .msg span{font-family:var(--es);letter-spacing:.3em;color:var(--coral)}
+/* 書桌：CSS 畫的木紋（板材、年輪、木節、刻痕、杯印），信封散落其上 */
+.desk{position:relative;margin-top:90px;height:640px;border-radius:10px;
+  --s:.55;
+  background:
+    radial-gradient(circle 460px at var(--dlx,50%) var(--dly,35%),rgba(255,226,170,.2),transparent 75%),
+    radial-gradient(circle at 12% 84%,transparent 34px,rgba(60,30,10,.22) 35px,rgba(60,30,10,.1) 38px,transparent 40px),
+    radial-gradient(ellipse 26px 9px at 71% 22%,rgba(40,18,6,.55),rgba(40,18,6,.15) 60%,transparent 70%),
+    radial-gradient(ellipse 60px 16px at 71% 22%,transparent 40%,rgba(50,24,8,.18) 50%,transparent 62%),
+    radial-gradient(ellipse 20px 7px at 26% 58%,rgba(40,18,6,.5),transparent 70%),
+    repeating-linear-gradient(180deg,transparent 0 158px,rgba(30,14,4,.55) 158px 160px,rgba(255,220,170,.08) 160px 161px,transparent 161px 162px),
+    repeating-linear-gradient(178.6deg,rgba(255,215,160,.05) 0 2px,transparent 2px 7px,rgba(40,18,6,.08) 7px 8px,transparent 8px 13px),
+    repeating-linear-gradient(181.2deg,transparent 0 21px,rgba(40,18,6,.12) 21px 23px,transparent 23px 37px,rgba(255,210,150,.06) 37px 40px),
+    linear-gradient(90deg,rgba(0,0,0,.12),transparent 18%,transparent 82%,rgba(0,0,0,.18)),
+    linear-gradient(180deg,#8a5a34,#7a4c2a 45%,#6a3f22);
+  box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,220,170,.08),inset 0 0 80px rgba(20,8,0,.45)}
+/* 紙纖維般的細噪點，讓木頭不那麼平 */
+.desk::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='3' seed='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* 桌緣厚度 */
+.desk::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;border-radius:0 0 10px 10px;
+  background:linear-gradient(180deg,#4e2d16,#331c0c);box-shadow:0 10px 20px rgba(0,0,0,.4)}
+/* 信封原尺寸 560×370，放桌上時縮成 --s；開啟時放大到畫面中央 */
+.env{position:absolute;left:var(--x);top:var(--y);width:560px;height:370px;border:0;padding:0;background:none;cursor:pointer;text-align:left;
+  perspective:1400px;display:block;z-index:var(--z,var(--z0,1));
+  transform:translate(-50%,calc(-50% + var(--dy,0px))) rotate(calc(var(--r) + var(--dr,0deg))) scale(calc(var(--s) * var(--h,1)));
+  transition:transform .35s var(--ease),filter .35s;filter:drop-shadow(0 6px 8px rgba(20,8,0,.45))}
+.desk.entering .env{transition:none}
+@media (hover:hover){.desk .env:hover{--h:1.05;--z:20;filter:drop-shadow(0 18px 18px rgba(20,8,0,.5))}}
+.desk .env:focus-visible{--h:1.05;--z:20;outline:3px solid var(--ochre);outline-offset:14px}
+.env .back{position:absolute;inset:0;background:#d7cfbd;border-radius:6px}
+.env .letter{position:absolute;left:5%;right:5%;top:5%;height:90%;background:var(--paper3);color:var(--ink);padding:30px 34px;border-radius:3px;
+  box-shadow:0 -6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:center;transition:transform .5s var(--ease)}
+/* 拆過放回桌上：信紙從信封口露出一截 */
+.env.open .letter{transform:translateY(-26%) rotate(-1.5deg)}
+/* 閱讀中：信紙先往上抽出，再落到信封前面完整攤開 */
+@keyframes pullout{0%{transform:translateY(-26%) rotate(-1.5deg);z-index:1}
+  40%{transform:translateY(-66%) rotate(-2deg);z-index:1}41%{z-index:6}
+  100%{transform:translateY(0) rotate(0);z-index:6;box-shadow:0 18px 40px rgba(0,0,0,.35)}}
+.env.reading .letter{transform:none;z-index:6;left:0;right:0;top:0;height:100%;padding:30px 38px;animation:pullout 1s var(--ease) .45s both}
+.env .letter .no2{font-family:var(--es);letter-spacing:.2em;color:var(--ink2);font-size:1rem;position:relative}
+.env .letter q{display:block;quotes:none;color:var(--ink2);font-size:1.05rem;line-height:1.6;margin:.4em 0 .7em;position:relative;
+  padding-bottom:.7em;border-bottom:1px dashed rgba(138,135,128,.5)}
+.env .letter::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 31px,rgba(138,135,128,.18) 31px 32px);pointer-events:none}
+.env .letter b{display:block;font-size:1.6rem;color:var(--coral);position:relative;line-height:1.4}
+.env .letter small{display:block;color:var(--ink2);margin-top:.5em;font-size:1.12rem;line-height:1.7;position:relative}
+.env .front{position:absolute;inset:0;background:var(--paper);border-radius:6px;clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);
+  padding:0 34px 28px;display:flex;flex-direction:column;justify-content:flex-end;color:var(--ink);box-shadow:inset 0 -5px 0 #d8d2c3}
+.env .front .no{font-family:var(--es);letter-spacing:.2em;color:var(--coral);font-size:1.3rem}
+.env .front p{margin:.15em 0 0;font-weight:700;font-size:1.7rem;line-height:1.5}
+.env .flap{position:absolute;left:0;right:0;top:0;height:100%;background:#e9e3d5;clip-path:polygon(0 0,100% 0,50% 56%);transform-origin:50% 0;
+  transition:transform .6s var(--ease) .1s,z-index 0s .4s;z-index:3;border-radius:6px}
+.env .front{z-index:2}.env .letter{z-index:1}
+.env .wax{position:absolute;left:50%;top:53%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:4}
+.env .wax i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 32%,#e07a62,#a8301c 55%,#6d1d10);
+  box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 0 0 8px rgba(0,0,0,.12);transition:transform .5s var(--ease),opacity .5s}
+.env .wax i::after{content:"Q";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--es);font-size:2.6rem;color:rgba(60,10,4,.55);
+  text-shadow:1px 1px 0 rgba(255,180,160,.35)}
+.env .wax i:first-child{clip-path:polygon(0 0,54% 0,44% 30%,58% 52%,46% 100%,0 100%)}
+.env .wax i:last-child{clip-path:polygon(54% 0,100% 0,100% 100%,46% 100%,58% 52%,44% 30%)}
+.env .hint{position:absolute;right:20px;top:16px;font-size:1.05rem;color:var(--ink2);z-index:5;letter-spacing:.1em;transition:opacity .3s}
+.env.open .wax i:first-child{transform:translate(-76px,50px) rotate(-38deg);opacity:0}
+.env.open .wax i:last-child{transform:translate(76px,60px) rotate(32deg);opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:0;transition:transform .6s var(--ease) .1s,z-index 0s .35s}
+.env.reading .front .no,.env.reading .front p{opacity:0;transition:opacity .2s}
+.env.open .hint,.env.lifted .hint{opacity:0}
+/* 窄桌（手機）：信封小，只留編號 */
+.desk.narrow .env .front p{display:none}
+.desk.narrow .env .front .no{font-size:2.6rem}
+.desk.narrow .env .hint{display:none}
+/* 開啟時：背景變暗，信移到畫面中央 */
+.viewer{position:fixed;inset:0;z-index:85;display:none}
+.viewer.on{display:block}
+.viewer .dim{position:absolute;inset:0;background:rgba(18,12,8,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.viewer .env{position:fixed;left:50%;top:54%;transform:translate(-50%,-50%) scale(var(--vs,1));transition:none;cursor:default;--z:2}
+.viewer .x{position:absolute;right:max(16px,3vw);top:max(16px,3vh);z-index:3;width:52px;height:52px;border-radius:50%;border:1px solid rgba(241,238,230,.5);
+  background:rgba(241,238,230,.08);color:#f1eee6;font-size:1.6rem;line-height:1;cursor:pointer;font-family:var(--serif)}
+.viewer .x:hover{background:rgba(241,238,230,.2)}
+.viewer .x:focus-visible{outline:2px solid var(--ochre);outline-offset:4px}
+/* 手機：信會縮到約 0.6 倍，字放大才讀得清楚 */
+@media(max-width:600px){.viewer .env.reading .letter{padding:26px 32px}
+  .viewer .env .letter .no2{font-size:1.25rem}.viewer .env .letter q{font-size:1.35rem}
+  .viewer .env .letter b{font-size:2.1rem}.viewer .env .letter small{font-size:1.5rem;line-height:1.6}}
+.viewer .tip{position:absolute;left:0;right:0;bottom:max(14px,3vh);text-align:center;color:rgba(241,238,230,.6);font-size:.85rem;letter-spacing:.12em;z-index:3}
+.teasers{display:grid;gap:18px;margin-top:110px}
+@media(min-width:760px){.teasers{grid-template-columns:repeat(3,1fr)}}
+.teaser{background:var(--paper);color:var(--ink);padding:22px 20px;box-shadow:0 10px 24px rgba(0,0,0,.3);transform:rotate(var(--r,0deg))}
+.teaser b{display:block;font-size:1.1rem}
+.teaser span{color:var(--ink2);font-size:.95rem}
+
+/* ---------- 行前資訊：門票 ---------- */
+.visit{background:var(--paper);padding:clamp(90px,10vw,140px) 0;z-index:5}
+.ticket{display:grid;margin-top:40px;background:var(--paper3);border:1.5px solid var(--ink);position:relative}
+@media(min-width:860px){.ticket{grid-template-columns:1fr 260px}}
+.ticket .main{padding:clamp(22px,4vw,44px)}
+.ticket .stub{border-top:2px dashed var(--line);padding:clamp(22px,4vw,36px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+  background:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(196,85,63,.05) 10px 20px)}
+@media(min-width:860px){.ticket .stub{border-top:0;border-left:2px dashed var(--line)}}
+.ticket .stub .big{font-family:var(--es);font-size:clamp(2.6rem,5vw,3.6rem);line-height:1}
+.ticket .stub .big i{display:block;font-style:normal;color:var(--coral);font-size:.45em;margin:.3em 0}
+.ticket dl{display:grid;grid-template-columns:5em 1fr;gap:10px 14px;margin:0}
+.ticket dt{font-weight:700;color:var(--coral)}
+.ticket dd{margin:0}
+/* 手機：標題放在內容上方，內容才有整行寬度 */
+@media(max-width:600px){.ticket .main{padding:24px 20px}
+  .ticket dl{grid-template-columns:1fr;gap:0}
+  .ticket dt{font-size:.82rem;letter-spacing:.2em;margin-top:18px;padding-top:14px;border-top:1px dashed rgba(138,135,128,.45)}
+  .ticket dt:first-child{margin-top:0;padding-top:0;border-top:0}
+  .ticket dd{margin-top:2px}}
+.ticket .route{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ticket .route li{padding-left:1.1em;position:relative;line-height:1.7}
+.ticket .route li::before{content:"";position:absolute;left:0;top:.72em;width:.45em;height:.45em;border-radius:50%;background:var(--coral)}
+.ticket .route b{color:var(--ink)}
+.ticket .route .src{font-size:.85rem;color:var(--ink2);padding-left:0}
+.ticket .route .src::before{display:none}
+.note{border-left:3px solid var(--sand);padding-left:12px;color:var(--ink2)}
+
+footer{font-size:.82rem;color:var(--ink2);padding:50px 0 70px;border-top:1.5px solid var(--line);background:var(--paper);position:relative;z-index:5}
+footer h3{font-size:1rem;color:var(--ink);margin-top:1.6em}
+footer dl{display:grid;grid-template-columns:6em 1fr;gap:4px 10px;margin:0}
+footer dt{font-weight:700}
+footer dd{margin:0}
+.end{font-family:var(--es);font-size:clamp(3rem,14vw,11rem);line-height:.9;color:var(--ink);letter-spacing:.02em;margin:40px 0 0;opacity:.9}
+
+/* ---------- 羽毛筆游標 ---------- */
+.cursor,.cursor-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:200;display:none}
+html.has-cursor .cursor,html.has-cursor .cursor-ring{display:block}
+html.has-cursor,html.has-cursor *{cursor:none!important}
+.cursor svg{width:34px;height:34px;display:block;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.3))}
+.cursor-ring{width:44px;height:44px;margin:-22px 0 0 -22px;border:1px solid var(--coral);border-radius:50%;transition:width .3s,height .3s,margin .3s,background .3s,opacity .3s;opacity:.6}
+.cursor-ring.big{width:80px;height:80px;margin:-40px 0 0 -40px;background:rgba(196,85,63,.12);opacity:1}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 共用圖形：書頁扇葉、剪影 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="pageBlade"></g>
+    <g id="latBlade"></g>
+    <!-- 騎士與瘦馬（腳底 y=0，面向右） -->
+    <g id="knight">
+      <ellipse cx="0" cy="-40" rx="34" ry="12"/>
+      <path d="M-28-32 l-4 32 h4 l5-30z M-19-31 l1 31 h3.5 l0-31z M17-32 l3 32 h3.5 l-2-32z M26-34 l7 34 h3.5 l-5-34z"/>
+      <path d="M24-48 L41-80 L48-76 L35-42z"/><path d="M40-82 L60-71 L57-64 L41-71z"/><path d="M41-81 l2-8 l3 7z"/>
+      <path d="M-33-45 Q-48-36 -43-14 L-39-16 Q-42-33 -30-40z"/>
+      <rect x="-7" y="-80" width="13" height="32" rx="3"/><circle cx="-0.5" cy="-88" r="6.5"/>
+      <path d="M-11-91 Q-0.5-104 10-91z"/><path d="M-3-90 l-2 16 l3 1z"/>
+      <path d="M-2-54 L7-36 L11-38 L3-55z"/>
+      <path d="M-12-58 L82-150 L85-147 L-9-55z"/><path d="M76-146 l14-6 l-4 9z"/>
+      <ellipse cx="-9" cy="-62" rx="5" ry="9"/>
+    </g>
+    <!-- 侍從與驢子 -->
+    <g id="squire">
+      <ellipse cx="0" cy="-27" rx="24" ry="11"/>
+      <path d="M-19-20 l-2 20 h3.5 l2-20z M-11-20 l0 20 h3.5 l0-20z M11-20 l1 20 h3.5 l-1-20z M18-21 l3 21 h3.5 l-2-21z"/>
+      <path d="M17-33 L30-47 L37-41 L24-28z"/><path d="M30-48 L27-64 L31-62 L33-47z M33-46 L37-60 L39-58 L36-45z"/>
+      <path d="M-23-30 Q-32-24 -28-12 l3-1 Q-28-22 -21-27z"/>
+      <ellipse cx="-1" cy="-50" rx="11" ry="13"/><circle cx="0" cy="-67" r="6.5"/>
+      <path d="M-10-69 Q0-80 10-69 L13-67 H-13z"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="progressbar" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M3 31 C 8 22 12 14 22 6 C 26 3 30 2 32 2 C 31 8 27 14 21 19 C 15 24 10 27 3 31 Z" fill="#f1eee6" stroke="#1f1d1a" stroke-width="1.4"/><path d="M3 31 L24 9" stroke="#1f1d1a" stroke-width="1.2"/><path d="M3 31 l2.5-5 l2.5 2.5z" fill="#1f1d1a"/></svg></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
+<!-- ================= 載入：1605 → 2026 ================= -->
+<div id="loader" aria-hidden="true">
+  <div class="ld-half top"></div><div class="ld-half bot"></div>
+  <div class="ld-in">
+    <div class="ld-yr">1605</div>
+    <p>一位騎士出發了</p>
+    <div class="ld-bar"></div>
+  </div>
+</div>
+
+<nav class="nav" aria-label="主選單">
+  <a class="logo" href="#top">紙上征途</a>
+  <ul>
+    <li><a href="#library">目錄</a></li>
+    <li><a href="#quiz">測驗</a></li>
+    <li><a href="#seals">密函</a></li>
+    <li><a href="#visit">行前</a></li>
+  </ul>
+</nav>
+
+<!-- ================= 開場：穿過拱門 ================= -->
+<header class="hero" id="top">
+  <div class="scene" aria-label="插圖：拱門裡的紙雕風景，藍天、山丘、書頁做成的風車，小路上有騎士與侍從" role="img">
+    <div class="layer" data-depth="0"><div class="st"><div class="pstage">
+      <img class="full sky" src="img/sky.webp" alt="" fetchpriority="high"></div></div></div>
+    <div class="layer paper" data-depth=".25"><div class="st"><div class="pstage">
+      <img class="full" src="img/hills-far.webp" alt=""></div></div></div>
+    <div class="layer paper" data-depth=".5"><div class="st"><div class="pstage">
+      <div class="wmg"><img class="wm" src="img/windmill.webp" alt="">
+      <img class="sails rot" src="img/sails.webp" alt=""></div>
+      <img class="full" src="img/hills-mid.webp" alt=""></div></div></div>
+    <div class="layer paper" data-depth=".72"><div class="st"><div class="pstage">
+      <img class="full" src="img/ground.webp" alt="">
+      <img class="riders" src="img/riders.webp" alt=""></div></div></div>
+    <div class="layer paper" data-depth="1"><div class="st"><div class="pstage">
+      <img class="full" src="img/grass.webp" alt=""></div></div></div>
+  </div>
+
+  <div class="frame" aria-hidden="true">
+    <div class="arch"></div>
+    <svg class="shelf l" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet"></svg>
+    <svg class="shelf r" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet"></svg>
+  </div>
+
+  <div class="hero-ui">
+    <div class="title-v">
+      <h1><span class="chars">紙上征途</span></h1>
+      <div class="sub">吉訶德大人的文學冒險</div>
+    </div>
+    <div class="info">
+      <span class="es">Andanzas en papel</span>
+      <div class="dates">12.15<i>—</i>03.21</div>
+      <small>2026–2027<br>週二至週日 9:00–18:00</small>
+      <b>國立臺灣文學館 D 展廳</b>
+      <a class="btn mag" href="#quiz">你是哪一種吉訶德？</a>
+    </div>
+  </div>
+  <div class="scroll-hint">向下捲動，走進拱門</div>
+  <div class="scene-caption"><b>拉・曼查有個村莊，<br>村名我不願記起……</b><span>En un lugar de la Mancha, de cuyo nombre no quiero acordarme</span></div>
+  <span class="demo-tag" style="right:10px;bottom:10px">插圖僅示意，非實際展覽內容</span>
+</header>
+
+<!-- ================= 序章 ================= -->
+<section class="prologue" id="prologue">
+  <div class="tear" data-color="#f1eee6" data-seed="3"></div>
+  <div class="wrap">
+    <div class="ribbon">PRÓLOGO</div>
+    <p class="big split">四百多年前，拉・曼查有位鄉紳，讀騎士小說讀到入迷，於是穿上曾祖父留下的舊盔甲、騎上一匹瘦馬，出門去對抗他眼中的巨人。今年冬天，他帶著一百多件文物與手稿，<em>來到臺南</em>。</p>
+    <div class="stats">
+      <div class="stat"><b data-count="410">0</b><span>塞萬提斯逝世週年</span></div>
+      <div class="stat"><b data-count="400">0</b><span>臺灣與西班牙接觸週年</span></div>
+      <div class="stat"><b data-count="126">0</b><span>件文物與手稿</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track"></div></div>
+
+<!-- ================= 抽書目錄 ================= -->
+<section class="library" id="library">
+  <div class="wrap">
+    <div class="ribbon">ÍNDICE</div>
+    <h2 class="h2" data-rv>十二本書，<br>十二個章節</h2>
+    <p data-rv>展覽分成十二章。從書架上抽一本，每章只透露一句。</p>
+    <div class="lib-grid">
+      <div>
+        <div class="shelf-wrap"><div class="books" id="books" role="tablist" aria-label="展覽章節"></div></div>
+        <div class="plank"></div>
+      </div>
+      <article class="page" id="page" role="tabpanel" aria-live="polite"></article>
+    </div>
+    <p class="src">章節標題引自<a href="https://event.culture.tw/mocweb/reg/NMTL/Detail.init.ctr?actId=60192" target="_blank" rel="noopener">國立臺灣文學館官方展覽頁</a>，各章說明為本站整理的重點。完整介紹請見官方頁面。</p>
+  </div>
+</section>
+
+<!-- ================= 測驗：剪影牆 ================= -->
+<section class="quiz" id="quiz">
+  <div class="tear" data-color="#9b2f1a" data-seed="11"></div>
+  <div class="light"></div>
+  <div class="wrap">
+    <div class="ribbon">CAPÍTULO I</div>
+    <div class="qz" id="qz" aria-live="polite"></div>
+  </div>
+  <div class="wall" aria-hidden="true">
+    <svg class="shadow" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><g fill="#2a0904" id="wallFigs"></g></svg>
+    <svg viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 262 Q200 236 420 252 T860 246 T1280 256 T1600 240 V300 H0z" fill="#1a0604"/>
+      <g fill="#1a0604" class="figs"></g>
+    </svg>
+  </div>
+  <span class="demo-tag" style="right:10px;bottom:10px">插圖僅示意，非實際展覽內容</span>
+</section>
+
+<!-- ================= 封蠟密函 ================= -->
+<section class="stage" id="seals">
+  <div class="tear" data-color="#2b2a2e" data-seed="27"></div>
+  <div class="cover" aria-hidden="true">
+    <div class="half l"><div class="msg"><b>密函・勿拆</b><span>CARTAS SELLADAS</span></div></div>
+    <div class="half r"><div class="msg"><b>密函・勿拆</b><span>CARTAS SELLADAS</span></div></div>
+  </div>
+  <div class="wrap">
+    <div class="ribbon">CAPÍTULO II</div>
+    <h2 class="h2" data-rv>六封密函，<br>六件展品的線索</h2>
+    <p data-rv>有人把六封信留在這張書桌上。拿起一封、拆開封蠟。每封只透露一點點，其餘的，留給你在展場親眼確認。</p>
+    <div class="desk" id="envs"></div>
+
+    <h3 style="margin-top:120px;font-size:1.4rem" data-rv>展場裡，還有這些在等你</h3>
+    <div class="teasers" style="margin-top:26px">
+      <div class="teaser" style="--r:-1.5deg" data-rv><b>一面會回應你的牆</b><span>站到它面前，你也可能變成故事的一部分。</span></div>
+      <div class="teaser" style="--r:1deg" data-rv><b>一座紙做的劇場</b><span>燈光亮起時，紙上的世界會變。變成什麼？到現場看。</span></div>
+      <div class="teaser" style="--r:-.5deg" data-rv><b>一本以你為主角的書</b><span>1605 年風格的書名頁，主角換成你。</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 行前資訊 ================= -->
+<section class="visit" id="visit">
+  <div class="tear" data-color="#f1eee6" data-seed="42"></div>
+  <div class="wrap">
+    <div class="ribbon">ITINERARIO</div>
+    <h2 class="h2" data-rv>出發前，<br>備好你的行囊</h2>
+    <div class="ticket" data-rv>
+      <div class="main">
+        <dl>
+          <dt>展期</dt><dd>2026 年 12 月 15 日（二）至 2027 年 3 月 21 日（日）</dd>
+          <dt>時間</dt><dd>週二至週日 09:00–18:00</dd>
+          <dt>休館</dt><dd>每週一（逢國定假日照常開館，連續假日結束後一日休館）</dd>
+          <dt>地點</dt><dd>國立臺灣文學館　一樓 D 展廳</dd>
+          <dt>地址</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E6%96%87%E5%AD%B8%E9%A4%A8" target="_blank" rel="noopener" title="在 Google 地圖開啟">臺南市中西區中正路（湯德章大道）1 號 ↗</a></dd>
+          <dt>交通</dt><dd><ul class="route">
+            <li><b>臺鐵臺南站</b>：沿中山路步行約 15 分鐘，或搭計程車約 5 分鐘。</li>
+            <li><b>高鐵臺南站</b>：搭高鐵快捷公車「臺南市政府」線（約 30～40 分鐘），在「建興國中（孔廟）」站下車，沿南門路步行約 5 分鐘；也可轉臺鐵沙崙支線到臺南站，再照上面走。</li>
+            <li><b>市區公車</b>：102、25、902 號到「孔廟（臺灣文學館、臺南市美術館1館）」站；紅線、藍線到「中山／民權路口」，步行約 5 分鐘。</li>
+            <li class="src">整理自<a href="https://www.nmtl.gov.tw/cp.aspx?n=3800" target="_blank" rel="noopener">臺文館交通資訊 ↗</a>，班次與路線以官方公告為準。</li>
+          </ul></dd>
+          <dt>電話</dt><dd><a href="tel:+88662217201">(06) 221-7201</a></dd>
+          <dt>門票</dt><dd>請以館方公告為準</dd>
+        </dl>
+        <p class="note" style="margin-top:22px">館方預告：2027 年初將推出結合小說情境的戲劇導覽，以及給親子家庭的兒童故事劇場，詳情請留意臺文館公告。</p>
+      </div>
+      <div class="stub">
+        <div class="big">12.15<i>—</i>03.21</div>
+        <div class="actions" style="margin-top:0;flex-direction:column;align-items:flex-start">
+          <a class="btn mag" href="https://www.google.com/maps/search/?api=1&query=%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E6%96%87%E5%AD%B8%E9%A4%A8" target="_blank" rel="noopener">開啟地圖 ↗</a>
+          <a class="btn ghost mag" href="https://event.culture.tw/mocweb/reg/NMTL/Detail.init.ctr?actId=60192" target="_blank" rel="noopener">官方展覽頁 ↗</a>
+          <a class="btn ghost mag" href="https://www.facebook.com/NmtlTainan" target="_blank" rel="noopener">臺文館粉絲專頁 ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="note">本網站為非官方的推廣頁面，展覽資訊整理自國立臺灣文學館公開資料，一切以館方公告為準。網站上的插圖、測驗與密函為本站自製，<b>僅示意，非實際展覽內容</b>，也不代表館方說法。</p>
+    <h3>展覽製作團隊</h3>
+    <dl>
+      <dt>主辦單位</dt><dd>國立臺灣文學館</dd>
+      <dt>合辦單位</dt><dd>西班牙塞萬提斯故居博物館（Valladolid）、西班牙塞萬提斯出生地博物館（Madrid）、塞萬提斯學院（Madrid）、財團法人奇美博物館基金會、劉峯松</dd>
+      <dt>展覽統籌</dt><dd>陳瑩芳</dd>
+      <dt>文案統籌</dt><dd>張淑英、江昺崙、朱嘉漢</dd>
+      <dt>策展執行</dt><dd>羅聿倫</dd>
+      <dt>文案協力</dt><dd>秦佾、童偉格、黃崇凱（依筆畫順序）</dd>
+      <dt>展覽團隊</dt><dd>羅采翔、林宛臻、林巧湄、張堯翔、黃怡潔、陳昱成、江敏薰</dd>
+      <dt>外語翻譯</dt><dd>張淑英（西語審定）、張雯媛（西語翻譯）、冷艾玟（英語翻譯及校對）</dd>
+      <dt>文物提供</dt><dd>方荷、古蒙仁、朱天文、佐佐木康之、姚海星、姜穆（牧野）、陳田心、陳傑、陳聖、葉石濤、羅德湛（羅盤）、關根烝治（依筆畫順序）</dd>
+      <dt>展場設計</dt><dd>玩味創研股份有限公司</dd>
+      <dt>文物運輸</dt><dd>翔輝運通股份有限公司</dd>
+      <dt>文物保護</dt><dd>晉陽文化藝術</dd>
+      <dt>推廣活動</dt><dd>影響新劇場</dd>
+      <dt>開幕活動</dt><dd>卡芙創意設計行銷有限公司</dd>
+    </dl>
+    <p class="end">¡Adelante!</p>
+  </div>
+</footer>
+
+<!-- 密函閱讀：信從桌上拿到畫面中央 -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="密函">
+  <div class="dim"></div>
+  <button class="x" type="button" aria-label="把信放回桌上">×</button>
+  <p class="tip">按 Esc、點背景或 × 把信放回桌上</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = !!(window.gsap && window.ScrollTrigger) && !reduce;
+document.documentElement.classList.add(motion ? 'motion' : 'static');
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+
+// 固定亂數，讓撕紙邊每次長一樣
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- 撕紙邊 ----------
+$$('.tear').forEach(el => {
+  const r = rng(+el.dataset.seed), pts = [];
+  for (let x = 0; x < 1000; x += 3 + r()*9) pts.push([x, 12 + r()*20]);
+  pts.push([1000, 12 + r()*20]);
+  const edge = pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
+  const fiber = pts.map(([x,y]) => `${x.toFixed(1)} ${Math.max(1, y - 2 - r()*5).toFixed(1)}`).join(' L');
+  el.innerHTML = `<svg viewBox="0 0 1000 42" preserveAspectRatio="none"><path d="M0 42 L${fiber} L1000 42Z" fill="#fbf8f1"/><path d="M0 42 L${edge} L1000 42Z" fill="${el.dataset.color}"/></svg>`;
+});
+
+// 鋸齒接縫（給 clip-path 用）
+// 垂直鋸齒接縫：回傳左、右兩半的 clip-path
+function seamV(seed){
+  const r = rng(seed), pts = [];
+  for (let t = 0; t < 100; t += 2 + r()*3) pts.push([50 + (r()-.5)*7, t]);
+  pts.push([50, 100]);
+  const P = (off) => pts.map(([v,t]) => `${(v+off).toFixed(2)}% ${t.toFixed(2)}%`);
+  return [`polygon(0% 0%, ${P(.4).join(',')}, 0% 100%)`, `polygon(100% 100%, ${P(-.4).reverse().join(',')}, 100% 0%)`];
+}
+// 載入畫面：上下兩半，水平鋸齒
+(function(){
+  const r = rng(5), pts = [];
+  for (let x = 0; x <= 100; x += 1.5 + r()*2.5) pts.push([x, 50 + (r()-.5)*5]);
+  pts.push([100, 50]);
+  const top = `polygon(0% 0%, 100% 0%, ${pts.slice().reverse().map(([x,y]) => `${x.toFixed(2)}% ${(y+.4).toFixed(2)}%`).join(',')})`;
+  const bot = `polygon(0% 100%, 100% 100%, ${pts.slice().reverse().map(([x,y]) => `${x.toFixed(2)}% ${(y-.4).toFixed(2)}%`).join(',')})`;
+  $('.ld-half.top').style.clipPath = top; $('.ld-half.bot').style.clipPath = bot;
+  const [l, rr] = seamV(19);
+  $('.cover .half.l').style.clipPath = l; $('.cover .half.r').style.clipPath = rr;
+})();
+
+// ---------- 風車扇葉 ----------
+(function(){
+  let page = `<rect x="-30" y="-250" width="60" height="222" fill="#fbf8f1" stroke="#1f1d1a" stroke-width="3"/>`;
+  for (let y = -236; y < -44; y += 13){ const w = 40 - (Math.abs(y*7) % 13); page += `<line x1="-20" y1="${y}" x2="${-20+w}" y2="${y}" stroke="#55524b" stroke-width="3"/>`; }
+  page += `<line x1="0" y1="-28" x2="0" y2="0" stroke="#1f1d1a" stroke-width="6"/>`;
+  $('#pageBlade').innerHTML = page;
+  let lat = `<rect x="-3" y="-200" width="6" height="200"/>`;
+  [-24,-12,0,12,24].forEach(x => lat += `<rect x="${x-2}" y="-200" width="4" height="160"/>`);
+  for (let y = -196; y <= -44; y += 19) lat += `<rect x="-26" y="${y}" width="52" height="3.5"/>`;
+  $('#latBlade').innerHTML = lat;
+  if (!motion) $$('.rot').forEach(g => g.style.cssText = 'transform-box:fill-box;transform-origin:center;animation:spin 20s linear infinite');
+  const st = document.createElement('style'); st.textContent = '@keyframes spin{to{transform:rotate(360deg)}}'; document.head.appendChild(st);
+})();
+
+// ---------- 細線書櫃（拱門兩側） ----------
+$$('.shelf').forEach((s, k) => {
+  const r = rng(80 + k); let h = '';
+  for (let row = 0; row < 5; row++){
+    const y = 600 - row*112; let x = 6;
+    h += `<line x1="0" y1="${y}" x2="300" y2="${y}" stroke="#55524b" stroke-width="1.6"/>`;
+    while (x < 290){
+      const w = 10 + r()*13, ht = 62 + r()*38, lean = r() < .08;
+      h += lean
+        ? `<rect x="${x}" y="${y-ht}" width="${w}" height="${ht}" fill="none" stroke="#55524b" stroke-width="1.2" transform="rotate(-12 ${x} ${y})"/>`
+        : `<rect x="${x}" y="${y-ht}" width="${w}" height="${ht}" fill="none" stroke="#55524b" stroke-width="1.2"/>`;
+      if (r() < .55) h += `<line x1="${x+2}" y1="${y-ht+9}" x2="${x+w-2}" y2="${y-ht+9}" stroke="#55524b" stroke-width="1"/>`;
+      x += w + (lean ? 12 : 2);
+    }
+  }
+  s.innerHTML = h;
+});
+
+// ---------- 剪影牆 ----------
+(function(){
+  // AI 紙雕剪影（img/wall-windmill.webp、img/riders.webp），底部對齊 y=300
+  const wm = (cx, h) => { const w = h * .747; return `<image href="img/wall-windmill.webp" x="${cx - w/2}" y="${300 - h}" width="${w}" height="${h}"/>`; };
+  const figs = wm(250, 290) + wm(690, 170) + wm(1360, 300) +
+    `<image href="img/riders.webp" x="820" y="${300 - 190}" width="${190 * 1.188}" height="190"/>`;
+  $('.wall svg:not(.shadow) .figs').innerHTML = figs;
+  $('#wallFigs').innerHTML = figs;
+})();
+
+// ---------- 跑馬燈 ----------
+$('.marquee .track').innerHTML = Array(6).fill('<span>Andanzas en papel</span><i>✦</i><span class="zh">紙上征途</span><i>✦</i><span>Don Quijote de la Mancha</span><i>✦</i>').join('');
+
+// ---------- 抽書目錄 ----------
+const CHAPTERS = [
+  ["來者何人？——米格爾．塞萬提斯與《堂吉訶德》", "來者何人", "<q>這位騎著瘦馬、手持長槍的『瘋狂騎士』，看似荒謬卻滿懷理想</q>——他是誰？"],
+  ["《堂吉訶德》的小說情節", "小說情節", "一位讀騎士小說讀到入迷的鄉紳，決定親自出門行俠仗義。"],
+  ["拾起長矛，向風車宣戰", "向風車宣戰", "全書最有名的一場戰鬥。對手是誰，你大概已經猜到了。"],
+  ["迎面而上，為了美麗的她", "為了美麗的她", "每位騎士都要有一位心上人。他的那一位，知道這件事嗎？"],
+  ["騎士與侍從的對話", "騎士與侍從", "一個活在理想裡，一個活在現實裡，一路吵、一路走。"],
+  ["塞萬提斯的一生——勒班陀戰役（1571–1575）", "勒班陀戰役", "寫小說之前，作者自己的人生就像一部冒險小說。"],
+  ["下筆成書的晚年（1605–1616）", "晚年成書", "1605 年，這本書出版了。那時塞萬提斯已經五十多歲。"],
+  ["發明小說的人——重新定義虛構", "發明小說", "為什麼很多人說，現代小說是從這本書開始的？"],
+  ["吉訶德如何征服世界——臺灣的翻譯與介紹", "征服世界", "他怎麼漂洋過海來到臺灣？日治時期，是先透過日文譯本來的。"],
+  ["遇見吉訶德", "遇見吉訶德", "有位臺灣作家，甚至拿他侍從的名字當筆名。是誰？"],
+  ["臺灣文學與吉訶德精神", "吉訶德精神", "賴和、楊逵這些前輩作家，筆下也有一股不肯妥協的傻勁。"],
+  ["結語——你是否也有點吉訶德", "你也有點吉訶德", "<q>走出展場前，不妨停下腳步問問自己：我心底，是否也住著一個吉訶德？</q>"],
+];
+const BOOKC = [["#e2853e","#1f1d1a"],["#1f1d1a","#e9b86a"],["#c4553f","#fbf8f1"],["#e9b86a","#1f1d1a"],["#7d98b6","#1f1d1a"],["#f1eee6","#1f1d1a"],
+               ["#55524b","#f1eee6"],["#c98f5b","#1f1d1a"],["#8f5530","#fbf8f1"],["#e6e1d4","#c4553f"],["#c4553f","#1f1d1a"],["#1f1d1a","#fbf8f1"]];
+(function(){
+  const r = rng(9);
+  $('#books').innerHTML = CHAPTERS.map(([full, short], i) => {
+    const [c, t] = BOOKC[i], h = 230 + Math.round(r()*80), w = 40 + Math.round(r()*9);
+    return `<button class="book" role="tab" aria-selected="false" aria-label="第 ${i+1} 章：${full}" data-i="${i}" style="--h:${h}px;--w:${w}px;--c:${c};--t:${t}">
+      <span class="n">${ROMAN[i]}</span><span class="t">${short}</span></button>`;
+  }).join('');
+})();
+let chap = -1;
+function openChapter(i, animate){
+  if (i === chap) return; const dir = i > chap ? 1 : -1; chap = i;
+  $$('.book').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
+  $('#books').classList.add('picked');
+  const [full, , desc] = CHAPTERS[i], page = $('#page');
+  const fill = () => { page.innerHTML = `<div class="pno">CAPÍTULO ${ROMAN[i]}</div><h3>${full}</h3><p>${desc}</p>
+    <div class="pager"><button type="button" aria-label="上一章" data-d="-1">←</button><span>${String(i+1).padStart(2,'0')} / 12</span><button type="button" aria-label="下一章" data-d="1">→</button></div>`;
+    $$('.pager button', page).forEach(b => b.onclick = () => openChapter((chap + +b.dataset.d + 12) % 12, true)); };
+  if (motion && animate){
+    gsap.killTweensOf(page);
+    gsap.timeline()
+      .to(page, {rotationY: -88*dir, opacity:.3, duration:.28, ease:'power2.in', transformOrigin: dir > 0 ? '0% 50%' : '100% 50%'})
+      .add(fill)
+      .fromTo(page, {rotationY: 88*dir}, {rotationY:0, opacity:1, duration:.55, ease:'power3.out', immediateRender:false}); // 不先套用起始角度，否則翻頁會晃兩次
+  } else fill();
+  const b = $$('.book')[i], sw = $('.shelf-wrap');
+  if (sw.scrollWidth > sw.clientWidth) sw.scrollTo({left: b.offsetLeft - sw.clientWidth/2 + b.offsetWidth/2, behavior:'smooth'});
+}
+$$('.book').forEach(b => b.onclick = () => openChapter(+b.dataset.i, true));
+$('#books').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); const n = (chap + (e.key === 'ArrowRight' ? 1 : -1) + 12) % 12; openChapter(n, true); $$('.book')[n].focus(); }
+});
+openChapter(0, false);
+// 卡片高度固定為 12 章裡最高的那章，換章時不跳動
+function fitPage(){
+  const page = $('#page'), clone = page.cloneNode(true);
+  clone.removeAttribute('id'); clone.style.cssText = `position:absolute;visibility:hidden;left:-9999px;width:${page.offsetWidth}px;min-height:0`;
+  page.parentNode.appendChild(clone);
+  let max = 0;
+  CHAPTERS.forEach(([full, , desc]) => { $('h3', clone).innerHTML = full; $('p', clone).innerHTML = desc; max = Math.max(max, clone.offsetHeight); });
+  clone.remove(); page.style.minHeight = max + 'px';
+}
+fitPage(); document.fonts && document.fonts.ready.then(fitPage);
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitPage, 150); });
+
+// ---------- 測驗 ----------
+// 類型：Q 堂吉訶德、S 桑丘、D 杜西內婭、R 駑騂難得
+const QUESTIONS = [
+  {q:"週末醒來，你第一個念頭是？", a:[["今天要做一件誰都沒想過的大事","Q"],["先吃早餐，其他吃飽再說","S"],["想著某個人現在在做什麼","D"],["朋友約什麼我都可以","R"]]},
+  {q:"朋友說「那件事不可能啦」，你會？", a:[["那我更要試試看","Q"],["說得也是，先評估風險","S"],["默默記在心裡，哪天寫成故事","D"],["你決定就好，我陪你","R"]]},
+  {q:"迷路的時候，你通常怎麼辦？", a:[["迷路才是冒險的開始","Q"],["打開地圖 App，順便找附近有什麼好吃","S"],["欣賞沿路風景，到不到都沒關係","D"],["跟著前面那個人走","R"]]},
+  {q:"你的書櫃（或手機）裡最多的是？", a:[["傳奇、英雄、冒險故事","Q"],["實用工具書、食譜、省錢攻略","S"],["詩、情書、截圖下來的句子","D"],["別人推薦給我的東西","R"]]},
+  {q:"在團體裡，你最常扮演什麼角色？", a:[["喊「衝啊！」的那個","Q"],["負責吐槽與收拾殘局的那個","S"],["大家心中的那位","D"],["默默把大家載到目的地的那個","R"]]},
+  {q:"如果眼前有一座風車，你看到的是？", a:[["揮舞手臂的巨人，必須一戰","Q"],["一座風車，可以磨麵粉","S"],["一幅適合拍照的風景","D"],["……可以先休息一下嗎","R"]]},
+  {q:"選一句話當今年的座右銘：", a:[["明知不可為而為之","Q"],["吃飽睡好，才有力氣作夢","S"],["被想念，也是一種存在","D"],["慢慢走，也會走到","R"]]},
+];
+const RESULTS = {
+  Q:{name:"堂吉訶德型", es:"El idealista don Quijote de Taiwán", glyph:"騎", tag:"不顧一切的理想騎士",
+     desc:"別人眼中的荒唐，在你眼中是使命。你相信世界可以更好，而且願意第一個衝上去。偶爾會撞上風車，但你爬起來的速度比誰都快。",
+     relic:"一位留著翹鬍子的超現實主義大師，也被你這種人迷住過，還親手為你畫了像。",
+     mission:"在展場找到「那位大師」筆下的騎士，看看他眼中的你長什麼樣子。"},
+  S:{name:"桑丘型", es:"El fiel Sancho de Taiwán", glyph:"侍", tag:"腳踏實地的最強隊友",
+     desc:"你是團隊裡最清醒的人，知道理想要吃飽才撐得下去。你嘴上抱怨，卻從來沒有真的離開。少了你，再偉大的冒險都會半路餓死。",
+     relic:"一張 17 世紀的西班牙書桌，和那個年代的生活器物。騎士小說之外，那時候的人怎麼過日子？",
+     mission:"在展場找到這張書桌，想像 400 年前有人在它前面寫字、算帳、發呆。"},
+  D:{name:"杜西內婭型", es:"La soñadora Dulcinea de Taiwán", glyph:"夢", tag:"住在別人想像裡的浪漫",
+     desc:"你不一定在場，卻總是被惦記。你懂得美與詩，也懂得距離的魅力。有人為你出征，而你自己，其實也有一個想抵達的遠方。",
+     relic:"一位臺灣作家，也曾把這位騎士放進自己的夢裡，留下了手稿和一尊木雕。",
+     mission:"在展場找到這份手稿，看看那位作家怎麼稱呼這位騎士。"},
+  R:{name:"駑騂難得型", es:"El incansable Rocinante de Taiwán", glyph:"馬", tag:"默默撐全場的瘦馬",
+     desc:"你不是故事的主角，但沒有你，故事根本出不了門。你可靠、耐操、很少抱怨（只是偶爾想休息）。主角的每一段冒險，都踩在你的背上。",
+     relic:"一本 339 歲的英文古書。它跟你一樣，一路撐過幾百年，把騎士的故事載到今天。",
+     mission:"在展場找到這本古書，算算它出版的時候，臺灣是什麼樣子。"},
+};
+const qz = $('#qz');
+let step = 0, score = {}, busy = false;
+
+function swap(html, after){
+  // 選項（.opt）只淡入淡出、不位移，避免換題時按鈕移動造成點錯；動畫期間鎖住點擊
+  const put = () => { qz.innerHTML = html; after && after();
+    if (!motion){ busy = false; qz.classList.remove('locked'); return; }
+    const moving = $$('.qa:not(.opt)', qz), opts = $$('.opt', qz);
+    if (!opts.length){ busy = false; qz.classList.remove('locked'); }
+    gsap.timeline()
+      .from(moving, {y:46, opacity:0, duration:.75, stagger:.07, ease:'power3.out', clearProps:'transform,opacity'}, 0)
+      .from(opts, {opacity:0, duration:.3, ease:'power1.out', clearProps:'opacity', onComplete(){ busy = false; qz.classList.remove('locked'); }}, .1); };
+  busy = true; qz.classList.add('locked');
+  if (motion && qz.children.length){
+    gsap.to($$('.qa', qz), {opacity:0, duration:.2, ease:'power2.in', onComplete:put});
+  } else put();
+}
+function renderIntro(){
+  swap(`<div class="qz-intro">
+    <div class="qz-head qa"><span>¿QUÉ CLASE DE QUIJOTE ERES?</span></div>
+    <p class="big qa">你是哪一種<br>吉訶德？</p>
+    <p class="qa">據說，他是讀了太多騎士小說，才決定出門當騎士的。那你呢？7 題、大約 1 分鐘，測完拿到你的「命定展品」：只給線索，答案要到現場找。</p>
+    <div class="actions qa"><button class="btn mag" id="startBtn">開始測驗</button></div></div>`,
+    () => { $('#startBtn').onclick = () => { step = 0; score = {Q:0,S:0,D:0,R:0}; renderQ(); }; bindMag(); });
+}
+function renderQ(){
+  const item = QUESTIONS[step];
+  swap(`<div class="qz-head qa"><span>PREGUNTA ${String(step+1).padStart(2,'0')} / 0${QUESTIONS.length}</span>
+      <span class="dots">${QUESTIONS.map((_,i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</span></div>
+    <p class="qz-q qa">${item.q}</p>
+    <div class="opts">${item.a.map(([t,k],i) => `<button class="opt qa" data-k="${k}"><b>${'ABCD'[i]}</b><span>${t}</span></button>`).join('')}</div>
+    <p class="kbd qa">也可以按鍵盤 A–D 作答</p>`,
+    () => { $$('.opt', qz).forEach(b => b.onclick = () => answer(b));
+            $('.opt', qz).focus({preventScroll:true}); });
+}
+function answer(b){
+  if (busy) return; busy = true;
+  score[b.dataset.k]++; step++;
+  b.style.background = 'rgba(255,247,238,.92)'; b.style.color = '#1f1d1a';
+  setTimeout(() => { step < QUESTIONS.length ? renderQ() : renderResult(); }, motion ? 150 : 0);
+}
+document.addEventListener('keydown', e => {
+  // 按 A–D 作答（和選項字母一致）；1–4 也照收
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const idx = 'abcd'.indexOf(e.key.toLowerCase()) >= 0 ? 'abcd'.indexOf(e.key.toLowerCase()) : '1234'.indexOf(e.key);
+  const opts = $$('.opt', qz); if (!opts.length || e.key.length !== 1 || idx < 0) return;
+  const rect = qz.getBoundingClientRect(); if (rect.bottom < 0 || rect.top > innerHeight) return;
+  opts[idx].click();
+});
+function pickResult(){ return ['Q','D','S','R'].reduce((best,k) => score[k] > score[best] ? k : best, 'Q'); }
+function renderResult(){
+  const r = RESULTS[pickResult()];
+  swap(`<div class="res">
+      <div class="stamp qa"><span>${r.glyph}</span><small>EX LIBRIS</small></div>
+      <div>
+        <div class="tag qa">你的騎士類型是</div>
+        <h3 class="qa">${r.name}</h3>
+        <div class="es qa">${r.es}</div>
+        <div class="tag qa" style="margin:.5em 0 .9em">「${r.tag}」</div>
+        <p class="qa">${r.desc}</p>
+        <div class="box qa"><b>你的命定展品</b><br>${r.relic}</div>
+        <div class="box qa"><b>你的現場任務</b><br>${r.mission}</div>
+        <div class="actions qa"><button class="btn mag" id="saveBtn">下載我的書名頁</button><button class="btn ghost mag" id="shareBtn" hidden>分享給朋友</button><button class="btn ghost mag" id="againBtn">再測一次</button></div>
+        <img id="cardPreview" alt="測驗結果卡"><p class="save-tip" id="saveTip">已下載。手機若沒存到，長按上面的圖片選「儲存影像」或「下載圖片」。</p>
+      </div></div>`,
+    () => { $('#againBtn').onclick = renderIntro; $('#saveBtn').onclick = () => saveCard(r, false);
+      if (navigator.canShare) { const sb = $('#shareBtn'); sb.hidden = false; sb.onclick = () => saveCard(r, true); } bindMag();
+      if (motion) gsap.from('.stamp', {rotation:-25, scale:1.6, opacity:0, duration:.9, ease:'back.out(1.6)', delay:.1}); });
+  scrollToEl($('#quiz'));
+}
+
+// 結果卡：書名頁版面＋木刻藏書票配色，全部用 canvas 畫
+function wrapText(ctx, text, x, y, maxW, lh){
+  const lines = []; let line = '';
+  for (const ch of text){ if (ctx.measureText(line+ch).width > maxW){ lines.push(line); line = ch; } else line += ch; }
+  lines.push(line); lines.forEach((l,i) => ctx.fillText(l, x, y + i*lh)); return y + lines.length*lh;
+}
+async function saveCard(r, share){
+  await document.fonts.ready;
+  const W=1080, H=1500, c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d'), F='"Noto Serif TC", serif', ES='"IM Fell English SC", serif';
+  x.fillStyle='#f1eee6'; x.fillRect(0,0,W,H);
+  x.strokeStyle='#1f1d1a'; x.lineWidth=5; x.strokeRect(50,50,W-100,H-100);
+  x.lineWidth=1.5; x.strokeRect(68,68,W-136,H-136);
+  x.textAlign='center'; x.fillStyle='#1f1d1a';
+  x.font=`italic 40px ${ES}`; wrapText(x, r.es, W/2, 160, W-240, 50);
+  x.font=`26px ${ES}`; x.fillStyle='#55524b'; x.fillText('Andanzas en papel · 2026', W/2, 290);
+  const bx=W/2-260, by=330, bw=520, bh=560;
+  x.fillStyle='#e2853e'; x.fillRect(bx,by,bw,bh);
+  x.fillStyle='#e9b86a'; x.fillRect(bx+bw/2,by,bw/2,bh/2); x.fillRect(bx,by+bh/2,bw/2,bh/2);
+  x.strokeStyle='#1f1d1a'; x.lineWidth=14; x.strokeRect(bx,by,bw,bh);
+  x.lineWidth=3;
+  for (let i=0;i<26;i++){ x.beginPath(); x.moveTo(bx+20, by+30+i*20); x.lineTo(bx+60+Math.random()*30, by+30+i*20); x.stroke(); }
+  x.fillStyle='#1f1d1a'; x.font=`900 340px ${F}`; x.textBaseline='middle'; x.fillText(r.glyph, W/2, by+bh/2+10);
+  x.textBaseline='alphabetic';
+  x.font=`700 34px ${ES}`; x.fillText('EX LIBRIS', W/2, by+bh+60);
+  x.font=`900 72px ${F}`; x.fillText(`來自臺灣－${r.name}`, W/2, by+bh+160);
+  x.font=`700 40px ${F}`; x.fillStyle='#55524b'; x.fillText(`「${r.tag}」`, W/2, by+bh+230);
+  x.fillStyle='#c4553f'; x.font=`700 34px ${F}`; x.fillText('真人版書名頁，到展場拍', W/2, H-200);
+  x.fillStyle='#1f1d1a'; x.font=`400 30px ${F}`;
+  x.fillText('紙上征途：吉訶德大人的文學冒險', W/2, H-145);
+  x.fillText('國立臺灣文學館 D 展廳｜2026.12.15－2027.03.21', W/2, H-100);
+  const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+  const file = new File([blob], 'my-quixote.png', {type:'image/png'});
+  // 分享：開手機分享選單（可傳 LINE、IG）；下載：直接存檔，並顯示圖片讓手機可長按存到相簿
+  if (share && navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title:'我的騎士類型', text:`我是${r.name}！你是哪一種吉訶德？`}); return; }
+    catch(e){ if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'my-quixote.png'; a.click();
+  const p = $('#cardPreview'); p.src = url; p.style.display = 'block'; $('#saveTip').style.display = 'block';
+}
+
+// ---------- 封蠟密函 ----------
+const SEALS = [
+  {hint:"一位留著翹鬍子的超現實主義大師，親手畫過他。", reveal:"達利的插畫真跡", note:"據館方說法，這是首度跨海來到臺灣。畫的是哪一幕？到現場看。"},
+  {hint:"它出版的時候，清朝才剛把臺灣納入版圖四年。今年，它 339 歲。", reveal:"一本 1687 年的英文古籍", note:"從西班牙的塞萬提斯博物館遠道而來。"},
+  {hint:"7 組會動的演員，第一次離開西班牙的家。", reveal:"西班牙懸絲木偶", note:"它們演的是小說裡的哪一段戲中戲？答案在展場。"},
+  {hint:"他在臺灣有很多個中文名字。你知道幾個？", reveal:"24 種華語譯本", note:"一位被稱為「臺灣的堂吉訶德」的收藏家，把它們收齊了。"},
+  {hint:"四百年前，有人在這張桌子前生活。", reveal:"17 世紀的西班牙書桌", note:"奇美博物館首度出借。桌面上鑲嵌的是什麼？靠近一點看。"},
+  {hint:"一張小小的票，貼在書的第一頁，證明這本書屬於誰。", reveal:"堂吉訶德主題藏書票", note:"一張票就是一個小小的騎士故事。展場裡有幾張？去數數看。"},
+];
+// 書桌上的位置：x、y 是桌面的百分比，r 是角度；窄桌（手機）另一組，兩欄錯落
+const DESK_POS = [[19,31,-7],[49,27,5],[79,33,-4],[29,71,6],[56,72,-5],[82,68,8]];
+const DESK_POS_N = [[29,14,-6],[71,21,7],[30,48,5],[70,55,-6],[29,82,-4],[71,88,6]];
+const desk = $('#envs'), viewer = $('#viewer'), vDim = $('.dim', viewer), vX = $('.x', viewer);
+desk.innerHTML = SEALS.map((s, i) => `
+  <button class="env" type="button" data-i="${i}" aria-haspopup="dialog" aria-label="第 ${i+1} 封密函：${s.hint}">
+    <span class="back"></span>
+    <span class="letter"><span class="no2">CARTA ${String(i+1).padStart(2,'0')}・解密</span><q>${s.hint}</q><b>${s.reveal}</b><small>${s.note}</small></span>
+    <span class="front"><span class="no">CARTA ${String(i+1).padStart(2,'0')}</span><p>${s.hint}</p></span>
+    <span class="flap"></span>
+    <span class="wax"><i></i><i></i></span>
+    <span class="hint">點一下拆封</span>
+  </button>`).join('');
+const ENVS = $$('.env', desk);
+function layoutDesk(){
+  const w = desk.clientWidth, narrow = w < 600;
+  desk.classList.toggle('narrow', narrow);
+  const s = narrow ? w*.47/560 : Math.min(.54, w/(3.7*560));
+  desk.style.setProperty('--s', s.toFixed(4));
+  desk.style.height = Math.round(370*s*(narrow ? 3.9 : 3)) + 'px';
+  ENVS.forEach((el, i) => { const [x, y, r] = (narrow ? DESK_POS_N : DESK_POS)[i];
+    el.style.setProperty('--x', x + '%'); el.style.setProperty('--y', y + '%'); el.style.setProperty('--r', r + 'deg'); el.style.setProperty('--z0', i + 1); });
+}
+layoutDesk(); addEventListener('resize', layoutDesk);
+// 信在桌上的位置（畫面座標），開啟、關閉時都重算，捲動或改視窗大小後也對得上
+function deskHome(el){
+  const d = desk.getBoundingClientRect(), [x, y, r] = (desk.classList.contains('narrow') ? DESK_POS_N : DESK_POS)[+el.dataset.i];
+  return {x: d.left + d.width*x/100 - innerWidth/2, y: d.top + d.height*y/100 - innerHeight*.54, rotation: r, scale: parseFloat(desk.style.getPropertyValue('--s'))};
+}
+const viewScale = () => Math.min(1, innerWidth*.9/560, innerHeight*.6/370);
+let cur = null, vBusy = false;
+function openEnv(el){
+  if (cur || vBusy) return; cur = el; vBusy = true;
+  const h = deskHome(el), vs = viewScale();
+  viewer.setAttribute('aria-label', `第 ${+el.dataset.i + 1} 封密函`);
+  viewer.classList.add('on'); viewer.insertBefore(el, vX); el.classList.add('lifted'); el.tabIndex = -1;
+  lenis && lenis.stop(); vX.focus({preventScroll:true});
+  const done = () => { el.classList.add('open', 'reading'); vBusy = false; };
+  if (motion){
+    gsap.fromTo(vDim, {opacity:0}, {opacity:1, duration:.45});
+    gsap.fromTo(el, {xPercent:-50, yPercent:-50, ...h}, {x:0, y:0, rotation:0, scale:vs, duration:.75, ease:'power3.inOut', onComplete:done});
+  } else { el.style.setProperty('--vs', vs); done(); }
+}
+function closeEnv(){
+  if (!cur || vBusy) return; const el = cur; vBusy = true;
+  el.classList.remove('reading');
+  const finish = () => {
+    if (motion) gsap.set(el, {clearProps:'transform'});
+    el.classList.remove('lifted'); el.tabIndex = 0;
+    desk.insertBefore(el, ENVS.slice(+el.dataset.i + 1).find(n => n.parentNode === desk) || null);
+    viewer.classList.remove('on'); lenis && lenis.start(); el.focus({preventScroll:true}); cur = null; vBusy = false;
+  };
+  if (motion){
+    gsap.to(vDim, {opacity:0, duration:.45, delay:.2});
+    gsap.to(el, {...deskHome(el), duration:.7, delay:.2, ease:'power3.inOut', onComplete:finish});
+  } else finish();
+}
+ENVS.forEach(el => el.addEventListener('click', () => openEnv(el)));
+viewer.addEventListener('click', e => { if (!e.target.closest('.env')) closeEnv(); });
+viewer.addEventListener('wheel', e => e.preventDefault(), {passive:false});
+viewer.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+document.addEventListener('keydown', e => {
+  if (!cur) return;
+  if (e.key === 'Escape'){ e.preventDefault(); closeEnv(); }
+  else if (e.key === 'Tab'){ e.preventDefault(); vX.focus(); } // 焦點留在對話框裡
+}, true);
+
+// ---------- 捲動工具 ----------
+let lenis = null;
+function scrollToEl(el){ lenis ? lenis.scrollTo(el, {offset:-10, duration:1.4}) : el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); }
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); scrollToEl(t);
+}));
+
+// ---------- 磁吸按鈕 ----------
+function bindMag(){
+  if (!motion || !matchMedia('(pointer:fine)').matches) return;
+  $$('.mag').forEach(el => {
+    if (el._mag) return; el._mag = 1;
+    const xTo = gsap.quickTo(el, 'x', {duration:.5, ease:'power3'}), yTo = gsap.quickTo(el, 'y', {duration:.5, ease:'power3'});
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); xTo((e.clientX - r.left - r.width/2)*.3); yTo((e.clientY - r.top - r.height/2)*.4); });
+    el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  });
+}
+
+// ---------- 測驗區光源（沒有 GSAP 也能用） ----------
+(function(){
+  const sec = $('#quiz'); const st = {x:.5, y:.42}; let tgt = {x:.5, y:.42}, idle = true;
+  const apply = () => {
+    sec.style.setProperty('--lx', (st.x*100).toFixed(2) + '%'); sec.style.setProperty('--ly', (st.y*100).toFixed(2) + '%');
+    sec.style.setProperty('--sk', ((st.x - .5)*62).toFixed(2) + 'deg'); sec.style.setProperty('--sx', ((.5 - st.x)*80).toFixed(1) + 'px');
+  };
+  sec.addEventListener('pointermove', e => { const r = sec.getBoundingClientRect(); tgt = {x:(e.clientX - r.left)/r.width, y:Math.min(.85,(e.clientY - r.top)/r.height)}; idle = false; });
+  sec.addEventListener('pointerleave', () => idle = true);
+  if (reduce){ apply(); return; }
+  let t0 = performance.now();
+  (function loop(now){
+    if (idle){ const t = (now - t0)/1000; tgt = {x:.5 + Math.sin(t*.35)*.32, y:.42 + Math.sin(t*.5)*.08}; }
+    st.x += (tgt.x - st.x)*.08; st.y += (tgt.y - st.y)*.08; apply(); requestAnimationFrame(loop);
+  })(t0);
+})();
+// 密函區聚光燈跟著游標
+$('#seals').addEventListener('pointermove', e => { const s = $('#seals'), r = s.getBoundingClientRect(), d = desk.getBoundingClientRect();
+  s.style.setProperty('--sx', (e.clientX - r.left) + 'px'); s.style.setProperty('--sy', (e.clientY - r.top) + 'px');
+  desk.style.setProperty('--dlx', (e.clientX - d.left) + 'px'); desk.style.setProperty('--dly', (e.clientY - d.top) + 'px'); });
+
+renderIntro();
+
+// ================= 動態（有 GSAP 且未要求減少動態時） =================
+if (motion){
+  gsap.registerPlugin(ScrollTrigger);
+  lenis = new Lenis({lerp:.09, smoothWheel:true});
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
+  lenis.stop();
+
+  // 風車：持續旋轉，捲動越快轉越快
+  const spins = $$('.rot').map(g => gsap.to(g, {rotation:360, transformOrigin:'50% 50%', duration:22, repeat:-1, ease:'none'}));
+  ScrollTrigger.create({onUpdate(self){ const v = Math.min(Math.abs(self.getVelocity())/400, 8);
+    spins.forEach(s => gsap.to(s, {timeScale:1 + v, duration:.3, overwrite:true})); }});
+  // 頁面進度條
+  gsap.to('.progressbar', {scaleX:1, ease:'none', scrollTrigger:{start:0, end:'max', scrub:true}});
+
+  // 標題逐字
+  $$('.chars').forEach(el => el.innerHTML = [...el.textContent].map(c => `<span>${c}</span>`).join(''));
+
+  // ----- 載入：1605 → 2026，接著撕開 -----
+  const yr = {v:1605};
+  const intro = gsap.timeline({delay:.2});
+  intro.to('.ld-bar', {scaleX:0, duration:0})
+    .to(yr, {v:2026, duration:1.9, ease:'power2.inOut', onUpdate(){ $('.ld-yr').textContent = Math.round(yr.v); }}, 0)
+    .fromTo('.ld-bar', {scaleX:0}, {scaleX:1, duration:1.9, ease:'power2.inOut'}, 0)
+    .add(() => $('.ld-in p').textContent = '421 年後，抵達臺南')
+    .to('.ld-in', {opacity:0, y:-20, duration:.45, delay:.55})
+    .to('.ld-half.top', {yPercent:-102, rotation:-2, duration:1.1, ease:'power3.inOut'}, '>-0.05')
+    .to('.ld-half.bot', {yPercent:102, rotation:2, duration:1.1, ease:'power3.inOut'}, '<')
+    .from('.layer > .st', {yPercent:(i) => 18 + i*7, duration:1.5, stagger:.07, ease:'power3.out'}, '<.15')
+    .from('.title-v .chars > span', {yPercent:110, duration:1, stagger:.07, ease:'power4.out'}, '<.35')
+    .from('.title-v .sub, .info > *', {opacity:0, y:24, duration:.8, stagger:.06, ease:'power3.out'}, '<.2')
+    .from('.scroll-hint', {opacity:0, duration:.6}, '<.4')
+    .add(() => { $('#loader').remove(); lenis.start(); });
+
+  // ----- 開場：捲動穿過拱門（紙雕景深） -----
+  const frame = $('.frame'), arch = $('.arch');
+  const setOrigin = () => gsap.set(frame, {transformOrigin:`50% ${frame.clientHeight - arch.offsetHeight*.55}px`});
+  setOrigin(); ScrollTrigger.addEventListener('refreshInit', setOrigin);
+  // 手機的拱門在畫面下半部，放大時同步往上移到畫面正中央，看起來和桌機一樣是從中間撐開
+  const archShift = () => matchMedia('(max-width:760px)').matches ? innerHeight/2 - (frame.clientHeight - arch.offsetHeight*.55) : 0;
+  const htl = gsap.timeline({scrollTrigger:{trigger:'.hero', start:'top top', end:'+=160%', pin:true, scrub:1, invalidateOnRefresh:true}});
+  htl.to('.hero-ui', {opacity:0, y:-50, duration:.25, ease:'power1.in'}, 0)
+     .to('.scroll-hint', {opacity:0, duration:.1}, 0)
+     .to(frame, {scale:7, duration:1, ease:'power2.in'}, 0)
+     .to(frame, {y:archShift, duration:.45, ease:'power1.inOut'}, 0)
+     .to(frame, {opacity:0, duration:.12}, .86);
+  $$('.layer').forEach(l => { const d = +l.dataset.depth; htl.to(l, {scale:1 + d*.38, yPercent:d*9, duration:1, ease:'power1.in'}, 0); });
+  htl.fromTo('.scene-caption', {opacity:0, y:40}, {opacity:1, y:0, duration:.22}, .72);
+
+  // 滑鼠微視差
+  if (matchMedia('(pointer:fine)').matches){
+    const movers = $$('.layer').map(l => ({d:+l.dataset.depth, x:gsap.quickTo(l.firstElementChild, 'x', {duration:1.2, ease:'power3'}), y:gsap.quickTo(l.firstElementChild, 'y', {duration:1.2, ease:'power3'})}));
+    $('.hero').addEventListener('pointermove', e => { const px = e.clientX/innerWidth - .5, py = e.clientY/innerHeight - .5;
+      movers.forEach(m => { m.x(-px*m.d*42); m.y(-py*m.d*18); }); });
+  }
+
+  // ----- 序章：逐字點亮＋數字 -----
+  $$('.split').forEach(el => {
+    const walk = n => { if (n.nodeType === 3){ const f = document.createDocumentFragment();
+        [...n.textContent].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; f.appendChild(s); }); n.replaceWith(f); }
+      else [...n.childNodes].forEach(walk); };
+    walk(el);
+    gsap.fromTo($$('.ch', el), {opacity:.13}, {opacity:1, stagger:.05, ease:'none', scrollTrigger:{trigger:el, start:'top 78%', end:'bottom 52%', scrub:true}});
+  });
+  $$('[data-count]').forEach(el => { const o = {v:0};
+    ScrollTrigger.create({trigger:el, start:'top 88%', once:true, onEnter(){ gsap.to(o, {v:+el.dataset.count, duration:1.8, ease:'power3.out', onUpdate(){ el.textContent = Math.round(o.v); }}); }}); });
+
+  // 跑馬燈：跟著捲動速度
+  const mq = gsap.to('.marquee .track', {xPercent:-50, duration:38, repeat:-1, ease:'none'});
+  ScrollTrigger.create({trigger:'.marquee', onUpdate(self){ const v = self.getVelocity()/250;
+    gsap.to(mq, {timeScale: v < 0 ? Math.min(-1, v) : Math.max(1, v), duration:.25, overwrite:true}); }});
+
+  // 一般區塊浮現
+  $$('[data-rv]').forEach(el => gsap.from(el, {y:60, opacity:0, duration:1.1, ease:'power3.out', scrollTrigger:{trigger:el, start:'top 88%'}}));
+
+  // 書本一本本放上書架
+  $('#books').classList.add('entering');
+  gsap.from('.book', {yPercent:105, opacity:0, duration:.9, stagger:.05, ease:'power3.out', clearProps:'transform,opacity',
+    onComplete(){ $('#books').classList.remove('entering'); }, scrollTrigger:{trigger:'.shelf-wrap', start:'top 82%'}});
+  gsap.from('#page', {rotationY:-70, opacity:0, duration:1.2, ease:'power3.out', transformOrigin:'0% 50%', scrollTrigger:{trigger:'#page', start:'top 82%'}});
+
+  // ----- 密函區：整張紙從中間撕開 -----
+  gsap.timeline({scrollTrigger:{trigger:'#seals', start:'top 70%', end:'top 5%', scrub:.8}})
+    .to('.cover .half.l', {xPercent:-75, yPercent:6, rotation:-9, ease:'power2.in'}, 0)
+    .to('.cover .half.r', {xPercent:75, yPercent:10, rotation:8, ease:'power2.in'}, 0)
+    .to('.cover', {opacity:0, duration:.15}, .85);
+  // 信一封封落到桌上
+  ENVS.forEach(el => { el.style.setProperty('--dy', '0px'); el.style.setProperty('--dr', '0deg'); });
+  desk.classList.add('entering');
+  gsap.from(ENVS, {'--dy':'-180px', '--dr':i => (i % 2 ? 14 : -14) + 'deg', opacity:0, duration:1, stagger:.12, ease:'power3.out',
+    onComplete(){ desk.classList.remove('entering'); }, scrollTrigger:{trigger:'#envs', start:'top 80%'}});
+
+  // ----- 羽毛筆游標 -----
+  if (matchMedia('(pointer:fine)').matches){
+    document.documentElement.classList.add('has-cursor');
+    const cx = gsap.quickTo('.cursor', 'x', {duration:.12, ease:'power3'}), cy = gsap.quickTo('.cursor', 'y', {duration:.12, ease:'power3'});
+    const rx = gsap.quickTo('.cursor-ring', 'x', {duration:.5, ease:'power3'}), ry = gsap.quickTo('.cursor-ring', 'y', {duration:.5, ease:'power3'});
+    addEventListener('pointermove', e => { cx(e.clientX - 3); cy(e.clientY - 31); rx(e.clientX); ry(e.clientY); });
+    document.addEventListener('pointerover', e => $('.cursor-ring').classList.toggle('big', !!e.target.closest('a,button')));
+  }
+  ['#quiz','#seals'].forEach(s => ScrollTrigger.create({trigger:s, start:'top 40px', end:'bottom 40px', toggleClass:{targets:'.nav', className:'dark'}}));
+  bindMag();
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+}
+</script>
+</body>
+</html>
