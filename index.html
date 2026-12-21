@@ -418,6 +418,27 @@ html.motion .cover{display:block;position:absolute;inset:0;z-index:8;pointer-eve
 .ticket .route .src{font-size:.85rem;color:var(--ink2);padding-left:0}
 .ticket .route .src::before{display:none}
 .note{border-left:3px solid var(--sand);padding-left:12px;color:var(--ink2)}
+/* 館方 IG 影片：這支 Reel 館方設了觀看限制、無法嵌入，所以是自製封面卡，點了到 Instagram 看 */
+.reel{display:grid;gap:26px;margin:40px 0 0;align-items:center}
+@media(min-width:760px){.reel{grid-template-columns:minmax(0,340px) 1fr;gap:clamp(30px,5vw,64px)}}
+.reel-box{width:100%;max-width:340px;margin:0 auto}
+.reel-play{position:relative;display:block;text-decoration:none;width:100%;aspect-ratio:9/14;border:1.5px solid var(--ink);padding:0;overflow:hidden;cursor:pointer;color:var(--ink);font:inherit;
+  background:radial-gradient(circle at 50% 38%,#f3c77e 0,var(--ochre) 30%,var(--wood) 62%,var(--coral) 100%);box-shadow:8px 8px 0 var(--ink)}
+.reel-play img{position:absolute;bottom:0;pointer-events:none}
+.reel-play .r-wm{left:-14%;width:62%;opacity:.92}
+.reel-play .r-rd{right:-4%;width:58%}
+.reel-play .r-tag{position:absolute;left:14px;top:12px;font-family:var(--es);font-size:.78rem;letter-spacing:.18em}
+.reel-play .r-btn{position:absolute;left:50%;top:40%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 10px rgba(32,30,28,.18);transition:transform .3s,box-shadow .3s}
+.reel-play .r-btn svg{width:38px;height:38px;fill:var(--paper);margin-left:5px}
+.reel-play:hover .r-btn{transform:scale(1.08);box-shadow:0 0 0 16px rgba(32,30,28,.2)}
+.reel-play:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.reel-play .r-hint{position:absolute;left:50%;top:calc(40% + 58px);transform:translateX(-50%);white-space:nowrap;font-size:.82rem;font-weight:700;background:rgba(241,238,230,.88);padding:.25em .8em;border-radius:99px}
+@media(max-width:759px){.reel-play{aspect-ratio:4/5}.reel-play .r-wm{width:48%;left:-10%}.reel-play .r-rd{width:52%}}
+.reel-txt small{display:block;color:var(--coral);font-weight:700;letter-spacing:.2em}
+.reel-txt blockquote{margin:.5em 0 .6em;font-size:clamp(1.25rem,2.4vw,1.7rem);line-height:1.6;font-weight:700}
+.reel-txt p{margin:0 0 .6em;color:var(--ink2)}
+.reel-txt .src{font-size:.85rem}
 
 footer{font-size:.82rem;color:var(--ink2);padding:50px 0 70px;border-top:1.5px solid var(--line);background:var(--paper);position:relative;z-index:5}
 footer h3{font-size:1rem;color:var(--ink);margin-top:1.6em}
@@ -619,12 +640,29 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
   <div class="wrap">
     <div class="ribbon">ITINERARIO</div>
     <h2 class="h2" data-rv>出發前，<br>備好你的行囊</h2>
+    <figure class="reel" data-rv>
+      <div class="reel-box" id="reelBox">
+        <a class="reel-play" id="reelPlay" href="https://www.instagram.com/reel/DhHa--aivf3/" target="_blank" rel="noopener" aria-label="到 Instagram 觀看國立臺灣文學館的特展影片（開新分頁）">
+          <img class="r-wm" src="img/wall-windmill.webp" alt="" loading="lazy">
+          <img class="r-rd" src="img/riders.webp" alt="" loading="lazy">
+          <span class="r-tag">INSTAGRAM · REEL</span>
+          <span class="r-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+          <span class="r-hint">到 Instagram 觀看 ↗</span>
+        </a>
+      </div>
+      <figcaption class="reel-txt">
+        <small>出發前，先看館方影片</small>
+        <blockquote>「這個世界需要桑丘提醒我們眼前是風車，也需要堂吉訶德……」</blockquote>
+        <p>國立臺灣文學館為特展拍的短片：看看你的靈魂裡住著幾分吉訶德精神。</p>
+        <p class="src">影片來源：<a href="https://www.instagram.com/reel/DhHa--aivf3/" target="_blank" rel="noopener">國立臺灣文學館 Instagram ↗</a>（2026 年 12 月 18 日），影片會在 Instagram 開啟。</p>
+      </figcaption>
+    </figure>
     <div class="ticket" data-rv>
       <div class="main">
         <dl>
           <dt>展期</dt><dd>2026 年 12 月 15 日（二）至 2027 年 3 月 21 日（日）</dd>
           <dt>時間</dt><dd>週二至週日 09:00–18:00</dd>
-          <dt>休館</dt><dd>每週一（逢國定假日照常開館，連續假日結束後一日休館）</dd>
+          <dt>休館</dt><dd>每週一（逢國定假日照常開館，連續假日結束後一日休館）。農曆除夕、大年初一休館（2027 年是 2 月 5 日、6 日），春節期間開館時間以<a href="https://www.nmtl.gov.tw/cp.aspx?n=3801" target="_blank" rel="noopener">館方公告 ↗</a>為準。</dd>
           <dt>地點</dt><dd>國立臺灣文學館　一樓 D 展廳</dd>
           <dt>地址</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E6%96%87%E5%AD%B8%E9%A4%A8" target="_blank" rel="noopener" title="在 Google 地圖開啟">臺南市中西區中正路（湯德章大道）1 號 ↗</a></dd>
           <dt>交通</dt><dd><ul class="route">
@@ -688,6 +726,8 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
     if (GA_OPTOUT) GA_ON = false;
     label(); };
   label(); })();
+// 館方 IG 影片：記錄有多少人點去看
+document.getElementById('reelPlay').addEventListener('click', function(){ track('video_open', {video: 'nmtl_reel'}); });
 </script>
 
 <!-- 密函閱讀：信從桌上拿到畫面中央 -->
