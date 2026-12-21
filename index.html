@@ -393,6 +393,8 @@ footer h3{font-size:1rem;color:var(--ink);margin-top:1.6em}
 footer dl{display:grid;grid-template-columns:6em 1fr;gap:4px 10px;margin:0}
 footer dt{font-weight:700}
 footer dd{margin:0}
+footer .contact{margin:14px 0 0;color:var(--ink)}
+footer .contact a{color:var(--red);text-underline-offset:3px}
 .end{font-family:var(--es);font-size:clamp(3rem,14vw,11rem);line-height:.9;color:var(--ink);letter-spacing:.02em;margin:40px 0 0;opacity:.9}
 
 /* ---------- 羽毛筆游標 ---------- */
@@ -617,6 +619,7 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
 <footer>
   <div class="wrap">
     <p class="note">本網站為非官方的推廣頁面，展覽資訊整理自國立臺灣文學館公開資料，一切以館方公告為準。網站上的插圖、測驗與密函為本站自製，<b>僅示意，非實際展覽內容</b>，也不代表館方說法。</p>
+    <p class="contact">這是個人製作的推廣網站。有興趣或有疑問，歡迎來信：<a id="mail" data-u="stu90233" data-d="gmail.com">stu90233 [at] gmail.com</a></p>
     <h3>展覽製作團隊</h3>
     <dl>
       <dt>主辦單位</dt><dd>國立臺灣文學館</dd>
@@ -637,6 +640,11 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
     <p class="end">¡Adelante!</p>
   </div>
 </footer>
+<script>
+// 聯絡信箱：原始碼裡拆開，載入後才組成 mailto 連結，減少被機器人抓去寄垃圾信
+(function(){ var m = document.getElementById('mail'), e = m.dataset.u + '\u0040' + m.dataset.d;
+  m.href = 'mailto:' + e + '?subject=' + encodeURIComponent('紙上征途推廣網站'); m.textContent = e; })();
+</script>
 
 <!-- 密函閱讀：信從桌上拿到畫面中央 -->
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="密函">
