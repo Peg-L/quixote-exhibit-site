@@ -204,7 +204,9 @@ html.static #loader{display:none}
 .page p{margin:0;font-size:1.08rem;line-height:1.75;min-height:5.25em}
 .page q{quotes:"「" "」"}
 .page .pager{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:30px;font-family:var(--es);color:var(--ink2)}
-.page .pager button{background:none;border:1px solid var(--line);border-radius:999px;width:42px;height:42px;cursor:pointer;font-size:1.1rem}
+.page .pager button{background:none;border:1px solid var(--line);border-radius:999px;width:42px;height:42px;cursor:pointer;padding:0;color:var(--ink);
+  display:inline-flex;align-items:center;justify-content:center} /* 箭頭用 SVG，字元箭頭會因字型偏上 */
+.page .pager button svg{width:18px;height:18px;display:block}
 .page .pager button:hover{background:var(--ink);color:var(--paper)}
 .src{font-size:.85rem;color:var(--ink2);margin-top:28px}
 
@@ -765,7 +767,7 @@ function openChapter(i, animate){
   $('#books').classList.add('picked');
   const [full, , desc] = CHAPTERS[i], page = $('#page');
   const fill = () => { page.innerHTML = `<div class="pno">CAPÍTULO ${ROMAN[i]}</div><h3>${full}</h3><p>${desc}</p>
-    <div class="pager"><button type="button" aria-label="上一章" data-d="-1">←</button><span>${String(i+1).padStart(2,'0')} / 12</span><button type="button" aria-label="下一章" data-d="1">→</button></div>`;
+    <div class="pager"><button type="button" aria-label="上一章" data-d="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>${String(i+1).padStart(2,'0')} / 12</span><button type="button" aria-label="下一章" data-d="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
     $$('.pager button', page).forEach(b => b.onclick = () => openChapter((chap + +b.dataset.d + 12) % 12, true)); };
   if (motion && animate){
     gsap.killTweensOf(page);
