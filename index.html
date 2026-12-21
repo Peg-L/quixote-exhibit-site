@@ -276,6 +276,20 @@ html.static #loader{display:none}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 #cardPreview{max-width:260px;margin-top:16px;display:none;border:1px solid rgba(255,255,255,.4)}
 .save-tip{display:none;font-size:.85rem;color:#ffd9c2;margin-top:8px}
+/* 分享到各平台（連結指向 r/<結果>.html，預覽圖會顯示該結果） */
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:16px;font-size:.9rem;color:#ffd9c2}
+.share span{letter-spacing:.12em;margin-right:2px}
+.share a,.share button{font:inherit;font-weight:700;color:#fff7ee;background:transparent;border:1px solid rgba(255,220,200,.5);border-radius:999px;
+  padding:.4em 1em;cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
+.share a:hover,.share button:hover,.share a:focus-visible,.share button:focus-visible{background:#fff7ee;color:var(--ink);outline:none}
+/* 從朋友分享的連結進來 */
+.qz .friend{display:inline-block;background:rgba(20,6,2,.3);border:1px dashed rgba(255,220,200,.6);padding:.6em 1em;margin:0 0 1.2em;color:#fff7ee;font-size:1rem}
+.qz .friend b{color:#ffd9c2}
+.friend-pill{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;
+  background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:.8em 1.4em;font:inherit;font-weight:700;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap;transition:opacity .4s,transform .4s}
+.friend-pill.gone{opacity:0;transform:translate(-50%,20px);pointer-events:none}
+html.from-friend .scroll-hint{display:none}
 
 /* ---------- 封蠟密函 ---------- */
 .stage{--sx:50%;--sy:30%;background:var(--stage);color:#f1eee6;padding:clamp(90px,10vw,140px) 0 clamp(110px,12vw,160px);z-index:5;overflow:hidden}
@@ -864,6 +878,14 @@ const RESULTS = {
      relic:"一本 339 歲的英文古書。它跟你一樣，一路撐過幾百年，把騎士的故事載到今天。",
      mission:"在展場找到這本古書，算算它出版的時候，臺灣是什麼樣子。"},
 };
+for (const k in RESULTS) RESULTS[k].key = k;
+// 分享：連結指向 r/<slug>.html（各有自己的預覽圖），s= 記錄從哪個平台分享，轉回首頁時變成 GA 的 utm_source
+const SITE = 'https://peg-l.github.io/quixote-exhibit-site/';
+const SLUG = {Q:'quijote', S:'sancho', D:'dulcinea', R:'rocinante'};
+const shareUrl = (r, s) => `${SITE}r/${SLUG[r.key]}.html?s=${s}`;
+const shareText = r => `我是${r.name}！你是哪一種吉訶德？`;
+// 從朋友分享的連結進來（r/*.html 轉來，網址帶 ?from=<slug>）
+const friend = RESULTS[Object.keys(SLUG).find(k => SLUG[k] === new URLSearchParams(location.search).get('from'))] || null;
 const qz = $('#qz');
 let step = 0, score = {}, busy = false;
 
@@ -884,6 +906,7 @@ function swap(html, after){
 function renderIntro(){
   swap(`<div class="qz-intro">
     <div class="qz-head qa"><span>¿QUÉ CLASE DE QUIJOTE ERES?</span></div>
+    ${friend ? `<p class="friend qa">你的朋友測出是 <b>${friend.name}</b>「${friend.tag}」，換你測測看！</p>` : ''}
     <p class="big qa">你是哪一種<br>吉訶德？</p>
     <p class="qa">據說，他是讀了太多騎士小說，才決定出門當騎士的。那你呢？7 題、大約 1 分鐘，測完拿到你的「命定展品」：只給線索，答案要到現場找。</p>
     <div class="actions qa"><button class="btn mag" id="startBtn">開始測驗</button></div></div>`,
@@ -914,6 +937,12 @@ document.addEventListener('keydown', e => {
   opts[idx].click();
 });
 function pickResult(){ return ['Q','D','S','R'].reduce((best,k) => score[k] > score[best] ? k : best, 'Q'); }
+async function copyText(t, btn){
+  try { await navigator.clipboard.writeText(t); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  btn.textContent = '已複製 ✓'; setTimeout(() => btn.textContent = '複製連結', 2000);
+}
 function renderResult(){
   const r = RESULTS[pickResult()];
   track('quiz_complete', {result: r.name});
@@ -924,13 +953,22 @@ function renderResult(){
         <h3 class="qa">${r.name}</h3>
         <div class="es qa">${r.es}</div>
         <div class="tag qa" style="margin:.5em 0 .9em">「${r.tag}」</div>
+        ${friend ? `<p class="friend qa">${friend === r ? `你和朋友一樣，都是${r.name}！` : `你的朋友是${friend.name}。`}約朋友一起去展場，各自找各自的命定展品吧！</p>` : ''}
         <p class="qa">${r.desc}</p>
         <div class="box qa"><b>你的命定展品</b><br>${r.relic}</div>
         <div class="box qa"><b>你的現場任務</b><br>${r.mission}</div>
         <div class="actions qa"><button class="btn mag" id="saveBtn">下載我的書名頁</button><button class="btn ghost mag" id="shareBtn" hidden>分享給朋友</button><button class="btn ghost mag" id="againBtn">再測一次</button></div>
+        <div class="share qa"><span>分享到</span>
+          <a data-m="line" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl(r,'line'))}">LINE</a>
+          <a data-m="facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl(r,'facebook'))}">Facebook</a>
+          <a data-m="threads" target="_blank" rel="noopener" href="https://www.threads.net/intent/post?text=${encodeURIComponent(shareText(r) + '\n' + shareUrl(r,'threads'))}">Threads</a>
+          <button type="button" data-m="copy" id="copyBtn">複製連結</button></div>
         <img id="cardPreview" alt="測驗結果卡"><p class="save-tip" id="saveTip">已下載。手機若沒存到，長按上面的圖片選「儲存影像」或「下載圖片」。</p>
       </div></div>`,
     () => { $('#againBtn').onclick = renderIntro; $('#saveBtn').onclick = () => { track('card_download', {result: r.name}); saveCard(r, false); };
+      $$('.share [data-m]', qz).forEach(el => el.addEventListener('click', () =>
+        track('share', {method: el.dataset.m, content_type: 'quiz_result', item_id: SLUG[r.key]})));
+      $('#copyBtn').onclick = () => copyText(`${shareText(r)}\n${shareUrl(r,'copy')}`, $('#copyBtn'));
       if (navigator.canShare) { const sb = $('#shareBtn'); sb.hidden = false; sb.onclick = () => { track('card_share', {result: r.name}); saveCard(r, true); }; } bindMag();
       if (motion) gsap.from('.stamp', {rotation:-25, scale:1.6, opacity:0, duration:.9, ease:'back.out(1.6)', delay:.1});
       setTimeout(() => getCard(r), 1200); }); // 印章動畫後先在背景把結果卡做好，按下載時不用等
@@ -981,7 +1019,8 @@ async function saveCard(r, share){
   const file = new File([blob], 'my-quixote.png', {type:'image/png'});
   // 分享：開手機分享選單（可傳 LINE、IG）；下載：直接存檔，並顯示圖片讓手機可長按存到相簿
   if (share && navigator.canShare && navigator.canShare({files:[file]})){
-    try { await navigator.share({files:[file], title:'我的騎士類型', text:`我是${r.name}！你是哪一種吉訶德？`}); return; }
+    // 網址放在 text 裡，不用 url 欄位：iPhone 同時給圖片和 url 時，有些 App 只收到其中一個
+    try { await navigator.share({files:[file], title:'我的騎士類型', text:`${shareText(r)}\n${shareUrl(r,'native')}`}); return; }
     catch(e){ if (e.name === 'AbortError') return; }
   }
   const url = URL.createObjectURL(blob);
@@ -1106,6 +1145,15 @@ $('#seals').addEventListener('pointermove', e => { const s = $('#seals'), r = s.
   desk.style.setProperty('--dlx', (e.clientX - d.left) + 'px'); desk.style.setProperty('--dly', (e.clientY - d.top) + 'px'); });
 
 renderIntro();
+// 朋友分享進來：畫面下方浮一顆「換你測」按鈕，捲到測驗區就收起來（不自動捲走，保留開場動畫）
+if (friend){
+  const pill = document.createElement('button'); pill.type = 'button'; pill.className = 'friend-pill';
+  pill.textContent = `朋友測出「${friend.name}」，換你測 →`;
+  pill.onclick = () => { scrollToEl($('#quiz')); pill.classList.add('gone'); };
+  document.documentElement.classList.add('from-friend'); // 浮動鈕取代「向下捲動」提示，避免兩顆膠囊疊在一起
+  document.body.append(pill);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) pill.classList.add('gone'); }, {rootMargin:'0px 0px -40% 0px'}).observe($('#quiz'));
+}
 
 // ================= 動態（有 GSAP 且未要求減少動態時） =================
 if (motion){
