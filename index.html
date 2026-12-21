@@ -17,6 +17,23 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1eee6">
+<script>
+// Google Analytics（G-93CPCPSLME）：只在正式網址載入；訪客點過「不想被統計」就完全不載入。
+// 歐盟、英國、瑞士訪客預設不存 cookie（consent mode，只送匿名統計）；廣告相關一律關閉。
+var GA_ID = 'G-93CPCPSLME', GA_KEY = 'qx-ga-optout', GA_OPTOUT = false;
+try { GA_OPTOUT = localStorage.getItem(GA_KEY) === '1'; } catch (e) {}
+var GA_ON = location.hostname === 'peg-l.github.io' && !GA_OPTOUT;
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+if (GA_ON) {
+  var NO_ADS = {ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'};
+  gtag('consent', 'default', Object.assign({analytics_storage:'denied', region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']}, NO_ADS));
+  gtag('consent', 'default', Object.assign({analytics_storage:'granted'}, NO_ADS));
+  gtag('js', new Date()); gtag('config', GA_ID);
+  var gs = document.createElement('script'); gs.async = true; gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(gs);
+}
+function track(name, params){ if (GA_ON) gtag('event', name, params || {}); }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
@@ -395,6 +412,9 @@ footer dt{font-weight:700}
 footer dd{margin:0}
 footer .contact{margin:14px 0 0;color:var(--ink)}
 footer .contact a{color:var(--red);text-underline-offset:3px}
+footer .privacy{margin:8px 0 0;line-height:1.7}
+footer .privacy a{color:inherit;text-underline-offset:3px}
+footer .privacy button{font:inherit;color:var(--red);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .end{font-family:var(--es);font-size:clamp(3rem,14vw,11rem);line-height:.9;color:var(--ink);letter-spacing:.02em;margin:40px 0 0;opacity:.9}
 
 /* ---------- 羽毛筆游標 ---------- */
@@ -620,6 +640,7 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
   <div class="wrap">
     <p class="note">本網站為非官方的推廣頁面，展覽資訊整理自國立臺灣文學館公開資料，一切以館方公告為準。網站上的插圖、測驗與密函為本站自製，<b>僅示意，非實際展覽內容</b>，也不代表館方說法。</p>
     <p class="contact">這是個人製作的推廣網站。有興趣或有疑問，歡迎來信：<a id="mail" data-u="stu90233" data-d="gmail.com">stu90233 [at] gmail.com</a></p>
+    <p class="privacy">本站使用 Google Analytics 統計瀏覽人數與使用情形（例如做完測驗的人數、各結果類型的比例），不蒐集姓名、信箱等可辨識個人的資料。<a href="https://policies.google.com/technologies/partner-sites?hl=zh-TW" target="_blank" rel="noopener">Google 如何使用這些資料 ↗</a>　<button type="button" id="gaOpt"></button></p>
     <h3>展覽製作團隊</h3>
     <dl>
       <dt>主辦單位</dt><dd>國立臺灣文學館</dd>
@@ -644,6 +665,15 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
 // 聯絡信箱：原始碼裡拆開，載入後才組成 mailto 連結，減少被機器人抓去寄垃圾信
 (function(){ var m = document.getElementById('mail'), e = m.dataset.u + '\u0040' + m.dataset.d;
   m.href = 'mailto:' + e + '?subject=' + encodeURIComponent('紙上征途推廣網站'); m.textContent = e; })();
+// 不想被統計：記在這台裝置，之後都不載入 GA；可再點一次恢復
+(function(){ var b = document.getElementById('gaOpt');
+  function label(){ b.textContent = GA_OPTOUT ? '已停止統計這台裝置（想恢復統計，點這裡）' : '不想被統計，點這裡'; }
+  b.onclick = function(){ GA_OPTOUT = !GA_OPTOUT;
+    try { GA_OPTOUT ? localStorage.setItem(GA_KEY, '1') : localStorage.removeItem(GA_KEY); } catch (e) {}
+    window['ga-disable-' + GA_ID] = GA_OPTOUT; // 這次瀏覽也立刻停止送出
+    if (GA_OPTOUT) GA_ON = false;
+    label(); };
+  label(); })();
 </script>
 
 <!-- 密函閱讀：信從桌上拿到畫面中央 -->
@@ -771,6 +801,7 @@ const BOOKC = [["#e2853e","#1f1d1a"],["#1f1d1a","#e9b86a"],["#c4553f","#fbf8f1"]
 let chap = -1;
 function openChapter(i, animate){
   if (i === chap) return; const dir = i > chap ? 1 : -1; chap = i;
+  if (animate) track('chapter_open', {chapter: i + 1});
   $$('.book').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
   $('#books').classList.add('picked');
   const [full, , desc] = CHAPTERS[i], page = $('#page');
@@ -856,7 +887,7 @@ function renderIntro(){
     <p class="big qa">你是哪一種<br>吉訶德？</p>
     <p class="qa">據說，他是讀了太多騎士小說，才決定出門當騎士的。那你呢？7 題、大約 1 分鐘，測完拿到你的「命定展品」：只給線索，答案要到現場找。</p>
     <div class="actions qa"><button class="btn mag" id="startBtn">開始測驗</button></div></div>`,
-    () => { $('#startBtn').onclick = () => { step = 0; score = {Q:0,S:0,D:0,R:0}; renderQ(); }; bindMag(); });
+    () => { $('#startBtn').onclick = () => { track('quiz_start'); step = 0; score = {Q:0,S:0,D:0,R:0}; renderQ(); }; bindMag(); });
 }
 function renderQ(){
   const item = QUESTIONS[step];
@@ -885,6 +916,7 @@ document.addEventListener('keydown', e => {
 function pickResult(){ return ['Q','D','S','R'].reduce((best,k) => score[k] > score[best] ? k : best, 'Q'); }
 function renderResult(){
   const r = RESULTS[pickResult()];
+  track('quiz_complete', {result: r.name});
   swap(`<div class="res">
       <div class="stamp qa"><span>${r.glyph}</span><small>EX LIBRIS</small></div>
       <div>
@@ -898,8 +930,8 @@ function renderResult(){
         <div class="actions qa"><button class="btn mag" id="saveBtn">下載我的書名頁</button><button class="btn ghost mag" id="shareBtn" hidden>分享給朋友</button><button class="btn ghost mag" id="againBtn">再測一次</button></div>
         <img id="cardPreview" alt="測驗結果卡"><p class="save-tip" id="saveTip">已下載。手機若沒存到，長按上面的圖片選「儲存影像」或「下載圖片」。</p>
       </div></div>`,
-    () => { $('#againBtn').onclick = renderIntro; $('#saveBtn').onclick = () => saveCard(r, false);
-      if (navigator.canShare) { const sb = $('#shareBtn'); sb.hidden = false; sb.onclick = () => saveCard(r, true); } bindMag();
+    () => { $('#againBtn').onclick = renderIntro; $('#saveBtn').onclick = () => { track('card_download', {result: r.name}); saveCard(r, false); };
+      if (navigator.canShare) { const sb = $('#shareBtn'); sb.hidden = false; sb.onclick = () => { track('card_share', {result: r.name}); saveCard(r, true); }; } bindMag();
       if (motion) gsap.from('.stamp', {rotation:-25, scale:1.6, opacity:0, duration:.9, ease:'back.out(1.6)', delay:.1});
       setTimeout(() => getCard(r), 1200); }); // 印章動畫後先在背景把結果卡做好，按下載時不用等
   scrollToEl($('#quiz'));
@@ -999,6 +1031,7 @@ const viewScale = () => Math.min(1, innerWidth*.9/560, innerHeight*.6/370);
 let cur = null, vBusy = false;
 function openEnv(el){
   if (cur || vBusy) return; cur = el; vBusy = true;
+  track('letter_open', {letter: +el.dataset.i + 1});
   const h = deskHome(el), vs = viewScale();
   viewer.setAttribute('aria-label', `第 ${+el.dataset.i + 1} 封密函`);
   viewer.classList.add('on'); viewer.insertBefore(el, vX); el.classList.add('lifted'); el.tabIndex = -1;
