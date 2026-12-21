@@ -67,7 +67,7 @@ section{position:relative}
 .nav.dark{color:var(--paper)}
 /* 手機：導覽列加底色，不壓在內容上 */
 @media(max-width:760px){.nav{background:linear-gradient(var(--paper) 62%,rgba(241,238,230,0));padding-bottom:22px}
-  .nav.dark{background:linear-gradient(var(--stage) 62%,rgba(43,42,46,0))}}
+  .nav.dark{background:linear-gradient(rgba(20,10,6,.6) 55%,rgba(20,10,6,0))}} /* 深色區有橘色測驗區和深灰密函區，用半透明深色兩邊都適用 */
 .nav a{color:inherit;text-decoration:none;pointer-events:auto}
 .nav .logo{font-weight:900;letter-spacing:.2em}
 .nav ul{display:flex;gap:clamp(12px,2.4vw,28px);list-style:none;margin:0;padding:0;font-size:.9rem}
@@ -211,7 +211,7 @@ html.static #loader{display:none}
 .quiz .ribbon::before,.quiz .ribbon::after{background:#000}
 .quiz .es{color:#ffd9c2}
 .wall{position:absolute;left:0;right:0;bottom:0;height:clamp(170px,22vw,300px);pointer-events:none}
-.wall svg{position:absolute;inset:0;width:100%;height:100%}
+.wall svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible} /* 寬螢幕 slice 會放大，風車扇葉超出上緣也要畫出來 */
 .wall .shadow{opacity:.5;filter:blur(5px);transform-origin:50% 100%;transform:translateX(var(--sx)) skewX(var(--sk)) scaleY(1.08)}
 .quiz .wrap{position:relative;z-index:2}
 .qz{max-width:900px;min-height:420px}
