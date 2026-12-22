@@ -441,7 +441,9 @@ html.motion .cover{display:block;position:absolute;inset:0;z-index:8;pointer-eve
 .reel-txt .src{font-size:.85rem}
 
 footer{font-size:.82rem;color:var(--ink2);padding:50px 0 70px;border-top:1.5px solid var(--line);background:var(--paper);position:relative;z-index:5}
-footer h3{font-size:1rem;color:var(--ink);margin-top:1.6em}
+footer h3{font-size:1rem;color:var(--ink);margin-top:0}
+footer .site-info{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+footer .site-info .note{margin-top:0}
 footer dl{display:grid;grid-template-columns:6em 1fr;gap:4px 10px;margin:0}
 footer dt{font-weight:700}
 footer dd{margin:0}
@@ -690,9 +692,6 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
 
 <footer>
   <div class="wrap">
-    <p class="note">本網站為非官方的推廣頁面，展覽資訊整理自國立臺灣文學館公開資料，一切以館方公告為準。網站上的插圖、測驗與密函為本站自製，<b>僅示意，非實際展覽內容</b>，也不代表館方說法。</p>
-    <p class="contact">這是個人製作的推廣網站。有興趣或有疑問，歡迎來信：<a id="mail" data-u="stu90233" data-d="gmail.com">stu90233 [at] gmail.com</a></p>
-    <p class="privacy">本站使用 Google Analytics 統計瀏覽人數與使用情形（例如做完測驗的人數、各結果類型的比例），不蒐集姓名、信箱等可辨識個人的資料。<a href="https://policies.google.com/technologies/partner-sites?hl=zh-TW" target="_blank" rel="noopener">Google 如何使用這些資料 ↗</a>　<button type="button" id="gaOpt"></button></p>
     <h3>展覽製作團隊</h3>
     <dl>
       <dt>主辦單位</dt><dd>國立臺灣文學館</dd>
@@ -711,6 +710,11 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
       <dt>開幕活動</dt><dd>卡芙創意設計行銷有限公司</dd>
     </dl>
     <p class="end">¡Adelante!</p>
+    <div class="site-info">
+    <p class="note">本網站為非官方的推廣頁面，展覽資訊整理自國立臺灣文學館公開資料，一切以館方公告為準。網站上的插圖、測驗與密函為本站自製，<b>僅示意，非實際展覽內容</b>，也不代表館方說法。</p>
+    <p class="contact">這是個人製作的推廣網站。有興趣或有疑問，歡迎來信：<a id="mail" data-u="stu90233" data-d="gmail.com">stu90233 [at] gmail.com</a></p>
+    <p class="privacy">本站使用 Google Analytics 統計瀏覽人數與使用情形（例如做完測驗的人數、各結果類型的比例），不蒐集姓名、信箱等可辨識個人的資料。<a href="https://policies.google.com/technologies/partner-sites?hl=zh-TW" target="_blank" rel="noopener">Google 如何使用這些資料 ↗</a>　<button type="button" id="gaOpt"></button></p>
+    </div>
   </div>
 </footer>
 <script>
