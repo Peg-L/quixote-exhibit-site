@@ -275,12 +275,11 @@ html.intro body{overflow:hidden;touch-action:none}
 .kbd{font-size:.8rem;color:#ffd9c2;margin-top:18px}
 @media(pointer:coarse){.kbd{display:none}}
 .res{display:grid;gap:28px;align-items:start}
-@media(min-width:760px){.res{grid-template-columns:240px 1fr;gap:44px}}
-.stamp{width:min(240px,60vw);aspect-ratio:5/6;border:10px solid var(--ink);position:relative;display:grid;place-items:center;
+@media(min-width:760px){.res{grid-template-columns:280px 1fr;gap:48px}}
+.stamp{width:min(280px,64vw);aspect-ratio:4/5;border:10px solid var(--ink);position:relative;display:grid;place-items:center;
   background:conic-gradient(from 90deg at 50% 50%,var(--ochre) 0 25%,var(--wood) 0 50%,var(--ochre) 0 75%,var(--wood) 0);
   box-shadow:0 14px 30px rgba(0,0,0,.3);transform:rotate(-3deg)}
-.stamp::before{content:"";position:absolute;left:10px;top:12px;bottom:12px;width:36px;background:repeating-linear-gradient(transparent 0 12px,var(--ink) 12px 15px);opacity:.85}
-.stamp span{font-size:clamp(7rem,20vw,9.5rem);font-weight:900;color:var(--ink);line-height:1;position:relative}
+.stamp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stamp small{position:absolute;bottom:-38px;left:0;right:0;text-align:center;font-family:var(--es);letter-spacing:.3em;color:#fff7ee}
 .res .tag{color:#ffd9c2;letter-spacing:.12em}
 .res h3{font-size:clamp(2.2rem,6vw,4rem);font-weight:900;margin:.1em 0 .1em}
@@ -995,11 +994,16 @@ async function copyText(t, btn){
     document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   btn.textContent = '已複製 ✓'; setTimeout(() => btn.textContent = '複製連結', 2000);
 }
+// 每種結果有 3 張插圖（img/card-Q1.webp…），隨機出現；同一人重測時不會連續拿到同一張
+function pickArt(r){
+  const all = [1,2,3].map(n => `img/card-${r.key}${n}.webp`).filter(a => a !== r.art);
+  r.art = all[Math.floor(Math.random()*all.length)];
+}
 function renderResult(){
-  const r = RESULTS[pickResult()];
+  const r = RESULTS[pickResult()]; pickArt(r);
   track('quiz_complete', {result: r.name});
   swap(`<div class="res">
-      <div class="stamp qa"><span>${r.glyph}</span><small>EX LIBRIS</small></div>
+      <div class="stamp qa"><img src="${r.art}" alt="${r.name}的木刻風插圖" width="720" height="900"><small>EX LIBRIS</small></div>
       <div>
         <div class="tag qa">你的騎士類型是</div>
         <h3 class="qa">${r.name}</h3>
@@ -1039,26 +1043,28 @@ function wrapText(ctx, text, x, y, maxW, lh){
 // 產圖（手機上 PNG 編碼約 1 秒）先做好存起來；同一個結果只做一次
 let cardCache = null;
 function getCard(r){
-  if (!cardCache || cardCache.r !== r) cardCache = {r, p:makeCard(r)};
+  if (!cardCache || cardCache.art !== r.art) cardCache = {art:r.art, p:makeCard(r)};
   return cardCache.p;
 }
-async function makeCard(r){
+function loadImg(src){ return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
+async function makeCard(r, useArt = true){
   await document.fonts.ready;
+  const art = useArt ? await loadImg(r.art).catch(() => null) : null;
   const W=1080, H=1500, c=document.createElement('canvas'); c.width=W; c.height=H;
   const x=c.getContext('2d'), F='"Noto Serif TC", serif', ES='"IM Fell English SC", serif';
   x.fillStyle='#f1eee6'; x.fillRect(0,0,W,H);
   x.strokeStyle='#1f1d1a'; x.lineWidth=5; x.strokeRect(50,50,W-100,H-100);
   x.lineWidth=1.5; x.strokeRect(68,68,W-136,H-136);
   x.textAlign='center'; x.fillStyle='#1f1d1a';
-  x.font=`italic 40px ${ES}`; wrapText(x, r.es, W/2, 160, W-240, 50);
-  x.font=`26px ${ES}`; x.fillStyle='#55524b'; x.fillText('Andanzas en papel · 2026', W/2, 290);
-  const bx=W/2-260, by=330, bw=520, bh=560;
+  x.font=`italic 40px ${ES}`; wrapText(x, r.es, W/2, 142, W-240, 50);
+  x.font=`26px ${ES}`; x.fillStyle='#55524b'; x.fillText('Andanzas en papel · 2026', W/2, 198);
+  const bw=528, bh=660, bx=W/2-bw/2, by=230;
   x.fillStyle='#e2853e'; x.fillRect(bx,by,bw,bh);
   x.fillStyle='#e9b86a'; x.fillRect(bx+bw/2,by,bw/2,bh/2); x.fillRect(bx,by+bh/2,bw/2,bh/2);
   x.strokeStyle='#1f1d1a'; x.lineWidth=14; x.strokeRect(bx,by,bw,bh);
-  x.lineWidth=3;
-  for (let i=0;i<26;i++){ x.beginPath(); x.moveTo(bx+20, by+30+i*20); x.lineTo(bx+60+Math.random()*30, by+30+i*20); x.stroke(); }
-  x.fillStyle='#1f1d1a'; x.font=`900 340px ${F}`; x.textBaseline='middle'; x.fillText(r.glyph, W/2, by+bh/2+10);
+  if (art) x.drawImage(art, bx+7, by+7, bw-14, bh-14);
+  else { x.fillStyle='#1f1d1a'; x.font=`900 340px ${F}`; x.textBaseline='middle'; x.fillText(r.glyph, W/2, by+bh/2+10); } // 插圖載入失敗時退回大字
+  x.fillStyle='#1f1d1a';
   x.textBaseline='alphabetic';
   x.font=`700 34px ${ES}`; x.fillText('EX LIBRIS', W/2, by+bh+60);
   x.font=`900 72px ${F}`; x.fillText(`來自臺灣－${r.name}`, W/2, by+bh+160);
@@ -1070,7 +1076,8 @@ async function makeCard(r){
   x.fillStyle='#1f1d1a'; x.font=`400 30px ${F}`;
   x.fillText('紙上征途：吉訶德大人的文學冒險', W/2, H-130);
   x.fillText('國立臺灣文學館 D 展廳｜2026.12.15－2027.03.21', W/2, H-90);
-  return new Promise(res => c.toBlob(res, 'image/png'));
+  try { return await new Promise(res => c.toBlob(res, 'image/png')); }
+  catch(e){ if (useArt) return makeCard(r, false); throw e; } // 直接開本機檔案時瀏覽器不准輸出含圖片的畫布，退回大字版
 }
 async function copyCard(r, btn){
   let ok = true;
