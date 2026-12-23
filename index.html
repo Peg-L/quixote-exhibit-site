@@ -37,6 +37,16 @@ function track(name, params){ if (GA_ON) gtag('event', name, params || {}); }
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<script>
+// 開場鎖捲動：一開始就鎖，動畫跑完由 unlockIntro() 解開；動畫程式 7 秒內沒啟動（例如網路太慢）就自動解開，避免卡住
+var introOn = false;
+function unlockIntro(){ document.documentElement.classList.remove('intro'); }
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.documentElement.classList.add('intro');
+  if (!location.hash){ history.scrollRestoration = 'manual'; scrollTo(0, 0); } // 重新整理時從頂端開始，才看得到開場
+  setTimeout(function(){ if (!introOn) unlockIntro(); }, 7000);
+}
+</script>
 <style>
 :root{
   --paper:#f1eee6; --paper2:#e6e1d4; --paper3:#fbf8f1; --line:#8a8780; --ink:#1f1d1a; --ink2:#55524b;
@@ -101,6 +111,9 @@ section{position:relative}
 #loader{position:fixed;inset:0;z-index:100;animation:ldfail .01s 7s forwards}
 @keyframes ldfail{to{visibility:hidden;opacity:0}}
 html.static #loader{display:none}
+/* 開場動畫期間鎖住捲動（滾輪、觸控、鍵盤、捲軸都不能捲）；保留捲軸寬度，解鎖時畫面不會跳 */
+html.intro{overflow:hidden;scrollbar-gutter:stable}
+html.intro body{overflow:hidden;touch-action:none}
 .ld-half{position:absolute;inset:0;background:var(--paper)}
 .ld-in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px}
 .ld-yr{font-family:var(--es);font-size:clamp(5rem,22vw,13rem);line-height:1;letter-spacing:.04em}
@@ -298,29 +311,24 @@ html.from-friend .scroll-hint{display:none}
 .stage .es{color:#cfc9bb}
 .stage .wrap{position:relative;z-index:1}
 .cover{display:none}
-html.motion .cover{display:block;position:absolute;inset:0;z-index:8;pointer-events:none}
-.cover .half{position:absolute;inset:0;background:var(--paper);will-change:transform}
-.cover .half .msg{position:absolute;top:min(30vh,260px);left:0;right:0;text-align:center;color:var(--ink)}
-.cover .half .msg b{display:block;font-size:clamp(2rem,6vw,4.6rem);font-weight:900;letter-spacing:.1em}
-.cover .half .msg span{font-family:var(--es);letter-spacing:.3em;color:var(--coral)}
-/* 書桌：CSS 畫的木紋（板材、年輪、木節、刻痕、杯印），信封散落其上 */
+/* 「密函・勿拆」：一張蓋住整個畫面的紙，先停住讓人讀完，再從上往下撕開 */
+html.motion .cover{display:block;position:absolute;left:0;right:0;top:0;height:100vh;height:100svh;z-index:8;pointer-events:none;overflow:hidden}
+.cover .half,.cover .whole{position:absolute;inset:-16%} /* 比畫面大一圈，旋轉時四角不會露底 */
+.cover .half{will-change:transform;filter:drop-shadow(0 8px 14px rgba(10,5,0,.45))}
+.cover .fib,.cover .sheet{position:absolute;inset:0}
+.cover .fib{background:#fffdf8}
+.cover .sheet{background:url(img/paper.webp) center/cover var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink)}
+.cover b{display:block;font-size:clamp(2.2rem,7vw,5.4rem);font-weight:900;letter-spacing:.1em;margin-right:-.1em;line-height:1.3}
+.cover span{font-family:var(--es);letter-spacing:.3em;margin-right:-.3em;color:var(--red);font-size:clamp(.9rem,1.6vw,1.2rem)}
+.cover img{display:block;width:clamp(150px,17vw,220px);height:auto;margin-top:22px}
+/* 書桌、信封、信紙的材質圖由 art/gen-materials.py 產生，和封蠟同一個光源（左上方） */
 .desk{position:relative;margin-top:90px;height:640px;border-radius:10px;
   --s:.55;
   background:
-    radial-gradient(circle 460px at var(--dlx,50%) var(--dly,35%),rgba(255,226,170,.2),transparent 75%),
-    radial-gradient(circle at 12% 84%,transparent 34px,rgba(60,30,10,.22) 35px,rgba(60,30,10,.1) 38px,transparent 40px),
-    radial-gradient(ellipse 26px 9px at 71% 22%,rgba(40,18,6,.55),rgba(40,18,6,.15) 60%,transparent 70%),
-    radial-gradient(ellipse 60px 16px at 71% 22%,transparent 40%,rgba(50,24,8,.18) 50%,transparent 62%),
-    radial-gradient(ellipse 20px 7px at 26% 58%,rgba(40,18,6,.5),transparent 70%),
-    repeating-linear-gradient(180deg,transparent 0 158px,rgba(30,14,4,.55) 158px 160px,rgba(255,220,170,.08) 160px 161px,transparent 161px 162px),
-    repeating-linear-gradient(178.6deg,rgba(255,215,160,.05) 0 2px,transparent 2px 7px,rgba(40,18,6,.08) 7px 8px,transparent 8px 13px),
-    repeating-linear-gradient(181.2deg,transparent 0 21px,rgba(40,18,6,.12) 21px 23px,transparent 23px 37px,rgba(255,210,150,.06) 37px 40px),
-    linear-gradient(90deg,rgba(0,0,0,.12),transparent 18%,transparent 82%,rgba(0,0,0,.18)),
-    linear-gradient(180deg,#8a5a34,#7a4c2a 45%,#6a3f22);
-  box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,220,170,.08),inset 0 0 80px rgba(20,8,0,.45)}
-/* 紙纖維般的細噪點，讓木頭不那麼平 */
-.desk::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;mix-blend-mode:overlay;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='3' seed='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+    radial-gradient(circle 460px at var(--dlx,50%) var(--dly,35%),rgba(255,222,165,.2),transparent 75%),
+    linear-gradient(135deg,rgba(255,225,175,.14),transparent 45%,rgba(18,7,0,.38)),
+    url(img/desk.webp) center/cover #6f452a;
+  box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,225,180,.25),inset 0 0 80px rgba(20,8,0,.5)}
 /* 桌緣厚度 */
 .desk::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;border-radius:0 0 10px 10px;
   background:linear-gradient(180deg,#4e2d16,#331c0c);box-shadow:0 10px 20px rgba(0,0,0,.4)}
@@ -328,12 +336,12 @@ html.motion .cover{display:block;position:absolute;inset:0;z-index:8;pointer-eve
 .env{position:absolute;left:var(--x);top:var(--y);width:560px;height:370px;border:0;padding:0;background:none;cursor:pointer;text-align:left;
   perspective:1400px;display:block;z-index:var(--z,var(--z0,1));
   transform:translate(-50%,calc(-50% + var(--dy,0px))) rotate(calc(var(--r) + var(--dr,0deg))) scale(calc(var(--s) * var(--h,1)));
-  transition:transform .35s var(--ease),filter .35s;filter:drop-shadow(0 6px 8px rgba(20,8,0,.45))}
+  transition:transform .35s var(--ease),filter .35s;filter:drop-shadow(2px 3px 2px rgba(20,8,0,.5)) drop-shadow(7px 12px 14px rgba(20,8,0,.45))}
 .desk.entering .env{transition:none}
 @media (hover:hover){.desk .env:hover{--h:1.05;--z:20;filter:drop-shadow(0 18px 18px rgba(20,8,0,.5))}}
 .desk .env:focus-visible{--h:1.05;--z:20;outline:3px solid var(--ochre);outline-offset:14px}
-.env .back{position:absolute;inset:0;background:#d7cfbd;border-radius:6px}
-.env .letter{position:absolute;left:5%;right:5%;top:5%;height:90%;background:var(--paper3);color:var(--ink);padding:30px 34px;border-radius:3px;
+.env .back{position:absolute;inset:0;background:url(img/env-back.webp) center/100% 100%;border-radius:6px}
+.env .letter{position:absolute;left:5%;right:5%;top:5%;height:90%;background:url(img/letter.webp) center/100% 100% var(--paper3);color:var(--ink);padding:30px 34px;border-radius:3px;
   box-shadow:0 -6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:center;transition:transform .5s var(--ease)}
 /* 拆過放回桌上：信紙從信封口露出一截 */
 .env.open .letter{transform:translateY(-26%) rotate(-1.5deg)}
@@ -346,20 +354,18 @@ html.motion .cover{display:block;position:absolute;inset:0;z-index:8;pointer-eve
 .env .letter q{display:block;quotes:none;color:var(--ink2);font-size:1.05rem;line-height:1.6;margin:.4em 0 .7em;position:relative;
   padding-bottom:.7em;border-bottom:1px dashed rgba(138,135,128,.5)}
 .env .letter::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 31px,rgba(138,135,128,.18) 31px 32px);pointer-events:none}
-.env .letter b{display:block;font-size:1.6rem;color:var(--coral);position:relative;line-height:1.4}
+.env .letter b{display:block;font-size:1.6rem;color:var(--red);position:relative;line-height:1.4}
 .env .letter small{display:block;color:var(--ink2);margin-top:.5em;font-size:1.12rem;line-height:1.7;position:relative}
-.env .front{position:absolute;inset:0;background:var(--paper);border-radius:6px;clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);
-  padding:0 34px 28px;display:flex;flex-direction:column;justify-content:flex-end;color:var(--ink);box-shadow:inset 0 -5px 0 #d8d2c3}
-.env .front .no{font-family:var(--es);letter-spacing:.2em;color:var(--coral);font-size:1.3rem}
+.env .front{position:absolute;inset:0;background:url(img/env-front.webp) center/100% 100%;
+  padding:0 34px 28px;display:flex;flex-direction:column;justify-content:flex-end;color:var(--ink)}
+.env .front .no{font-family:var(--es);letter-spacing:.2em;color:var(--red);font-size:1.3rem}
 .env .front p{margin:.15em 0 0;font-weight:700;font-size:1.7rem;line-height:1.5}
-.env .flap{position:absolute;left:0;right:0;top:0;height:100%;background:#e9e3d5;clip-path:polygon(0 0,100% 0,50% 56%);transform-origin:50% 0;
-  transition:transform .6s var(--ease) .1s,z-index 0s .4s;z-index:3;border-radius:6px}
+.env .flap{position:absolute;left:0;right:0;top:0;height:100%;background:url(img/env-flap.webp) center/100% 100%;transform-origin:50% 0;
+  transition:transform .6s var(--ease) .1s,z-index 0s .4s;z-index:3}
 .env .front{z-index:2}.env .letter{z-index:1}
-.env .wax{position:absolute;left:50%;top:53%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:4}
-.env .wax i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 32%,#e07a62,#a8301c 55%,#6d1d10);
-  box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 0 0 8px rgba(0,0,0,.12);transition:transform .5s var(--ease),opacity .5s}
-.env .wax i::after{content:"Q";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--es);font-size:2.6rem;color:rgba(60,10,4,.55);
-  text-shadow:1px 1px 0 rgba(255,180,160,.35)}
+/* 封蠟：深紅蠟＋風車印記（img/wax.webp，樣品與產生方式在 art/wax-preview.html），左右兩半各裁一邊，拆開時裂開 */
+.env .wax{position:absolute;left:50%;top:53%;width:148px;height:148px;margin:-74px 0 0 -74px;z-index:4}
+.env .wax i{position:absolute;inset:0;background:url(img/wax.webp) center/100% 100% no-repeat;transition:transform .5s var(--ease),opacity .5s}
 .env .wax i:first-child{clip-path:polygon(0 0,54% 0,44% 30%,58% 52%,46% 100%,0 100%)}
 .env .wax i:last-child{clip-path:polygon(54% 0,100% 0,100% 100%,46% 100%,58% 52%,44% 30%)}
 .env .hint{position:absolute;right:20px;top:16px;font-size:1.05rem;color:var(--ink2);z-index:5;letter-spacing:.1em;transition:opacity .3s}
@@ -618,8 +624,9 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
 <section class="stage" id="seals">
   <div class="tear" data-color="#2b2a2e" data-seed="27"></div>
   <div class="cover" aria-hidden="true">
-    <div class="half l"><div class="msg"><b>密函・勿拆</b><span>CARTAS SELLADAS</span></div></div>
-    <div class="half r"><div class="msg"><b>密函・勿拆</b><span>CARTAS SELLADAS</span></div></div>
+    <div class="half l"><div class="fib"></div><div class="sheet"><b>密函・勿拆</b><span>CARTAS SELLADAS</span><img src="img/wax.webp" alt="" width="400" height="400"></div></div>
+    <div class="half r"><div class="fib"></div><div class="sheet"><b>密函・勿拆</b><span>CARTAS SELLADAS</span><img src="img/wax.webp" alt="" width="400" height="400"></div></div>
+    <div class="whole"><div class="sheet"><b>密函・勿拆</b><span>CARTAS SELLADAS</span><img src="img/wax.webp" alt="" width="400" height="400"></div></div>
   </div>
   <div class="wrap">
     <div class="ribbon">CAPÍTULO II</div>
@@ -748,7 +755,7 @@ const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const motion = !!(window.gsap && window.ScrollTrigger) && !reduce;
-document.documentElement.classList.add(motion ? 'motion' : 'static');
+document.documentElement.classList.add(motion ? 'motion' : 'static'); if (!motion) unlockIntro();
 const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 
 // 固定亂數，讓撕紙邊每次長一樣
@@ -765,14 +772,14 @@ $$('.tear').forEach(el => {
   el.innerHTML = `<svg viewBox="0 0 1000 42" preserveAspectRatio="none"><path d="M0 42 L${fiber} L1000 42Z" fill="#fbf8f1"/><path d="M0 42 L${edge} L1000 42Z" fill="${el.dataset.color}"/></svg>`;
 });
 
-// 鋸齒接縫（給 clip-path 用）
-// 垂直鋸齒接縫：回傳左、右兩半的 clip-path
+// 撕紙接縫：大彎＋小毛邊疊在一起。回傳四個 clip-path：左紙面、左纖維、右紙面、右纖維（纖維比紙面多露一點，像撕開的白邊）
 function seamV(seed){
-  const r = rng(seed), pts = [];
-  for (let t = 0; t < 100; t += 2 + r()*3) pts.push([50 + (r()-.5)*7, t]);
-  pts.push([50, 100]);
-  const P = (off) => pts.map(([v,t]) => `${(v+off).toFixed(2)}% ${t.toFixed(2)}%`);
-  return [`polygon(0% 0%, ${P(.4).join(',')}, 0% 100%)`, `polygon(100% 100%, ${P(-.4).reverse().join(',')}, 100% 0%)`];
+  const r = rng(seed), pts = []; let v = 50, d = 0;
+  for (let t = 0; t <= 100; t += .7){ d = d*.82 + (r()-.5)*.36; v += d + (50 - v)*.12; pts.push([v + (r()-.5)*.35, t, .15 + r()*.75]); }
+  pts.push([v, 100, .4]);
+  const P = (k) => pts.map(([x,t,f]) => `${(x + k*f).toFixed(2)}% ${t.toFixed(2)}%`);
+  const L = k => `polygon(0% 0%, ${P(k).join(',')}, 0% 100%)`, R = k => `polygon(100% 100%, ${P(k).reverse().join(',')}, 100% 0%)`;
+  return [L(.05), L(.9), R(.05), R(-.5)];
 }
 // 載入畫面：上下兩半，水平鋸齒
 (function(){
@@ -782,8 +789,9 @@ function seamV(seed){
   const top = `polygon(0% 0%, 100% 0%, ${pts.slice().reverse().map(([x,y]) => `${x.toFixed(2)}% ${(y+.4).toFixed(2)}%`).join(',')})`;
   const bot = `polygon(0% 100%, 100% 100%, ${pts.slice().reverse().map(([x,y]) => `${x.toFixed(2)}% ${(y-.4).toFixed(2)}%`).join(',')})`;
   $('.ld-half.top').style.clipPath = top; $('.ld-half.bot').style.clipPath = bot;
-  const [l, rr] = seamV(19);
-  $('.cover .half.l').style.clipPath = l; $('.cover .half.r').style.clipPath = rr;
+  const [ls, lf, rs, rf] = seamV(19);
+  $('.half.l .sheet').style.clipPath = ls; $('.half.l .fib').style.clipPath = lf;
+  $('.half.r .sheet').style.clipPath = rs; $('.half.r .fib').style.clipPath = rf;
 })();
 
 // ---------- 風車扇葉 ----------
@@ -1150,8 +1158,9 @@ document.addEventListener('keydown', e => {
 }, true);
 
 // ---------- 捲動工具 ----------
-let lenis = null;
-function scrollToEl(el){ lenis ? lenis.scrollTo(el, {offset:-10, duration:1.4}) : el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); }
+let lenis = null, sealST = null;
+function scrollToEl(el){ if (lenis && sealST && el.id === 'seals') return lenis.scrollTo(sealST.end + 2, {duration:1.8}); // 從選單點「密函」：直接到撕開後的書桌
+  lenis ? lenis.scrollTo(el, {offset:-10, duration:1.4}) : el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); scrollToEl(t);
 }));
@@ -1219,6 +1228,7 @@ if (motion){
 
   // ----- 載入：1605 → 2026，接著撕開 -----
   const yr = {v:1605};
+  introOn = true;
   const intro = gsap.timeline({delay:.2});
   intro.to('.ld-bar', {scaleX:0, duration:0})
     .to(yr, {v:2026, duration:1.9, ease:'power2.inOut', onUpdate(){ $('.ld-yr').textContent = Math.round(yr.v); }}, 0)
@@ -1231,7 +1241,7 @@ if (motion){
     .from('.title-v .chars > span', {yPercent:110, duration:1, stagger:.07, ease:'power4.out'}, '<.35')
     .from('.title-v .sub, .info > *', {opacity:0, y:24, duration:.8, stagger:.06, ease:'power3.out'}, '<.2')
     .from('.scroll-hint', {opacity:0, duration:.6}, '<.4')
-    .add(() => { $('#loader').remove(); lenis.start(); });
+    .add(() => { $('#loader').remove(); unlockIntro(); lenis.start(); }); // 開場全部跑完才放開捲動
 
   // ----- 開場：捲動穿過拱門（紙雕景深） -----
   const frame = $('.frame'), arch = $('.arch');
@@ -1241,7 +1251,7 @@ if (motion){
   const archShift = () => matchMedia('(max-width:760px)').matches ? innerHeight/2 - (frame.clientHeight - arch.offsetHeight*.55) : 0;
   const htl = gsap.timeline({scrollTrigger:{trigger:'.hero', start:'top top', end:'+=160%', pin:true, scrub:1, invalidateOnRefresh:true}});
   htl.to('.hero-ui', {opacity:0, y:-50, duration:.25, ease:'power1.in'}, 0)
-     .to('.scroll-hint', {opacity:0, duration:.1}, 0)
+     .fromTo('.scroll-hint', {opacity:1}, {opacity:0, duration:.1, immediateRender:false}, 0)
      .to(frame, {scale:7, duration:1, ease:'power2.in'}, 0)
      .to(frame, {y:archShift, duration:.45, ease:'power1.inOut'}, 0)
      .to(frame, {opacity:0, duration:.12}, .86);
@@ -1272,6 +1282,16 @@ if (motion){
     gsap.to(mq, {timeScale: v < 0 ? Math.min(-1, v) : Math.max(1, v), duration:.25, overwrite:true}); }});
 
   // 一般區塊浮現
+  // ----- 密函區：畫面釘住，前 35% 停著讓人讀，之後從上往下撕開（要排在下面各觸發點之前建立，位置才會算進釘住的距離） -----
+  const seal = gsap.timeline({defaults:{ease:'none'}, scrollTrigger:{trigger:'#seals', start:'top top', end:'+=150%', pin:true, scrub:.5}})
+    .set('.cover .half', {transformOrigin:'50% 108%'}, 0)
+    .set('.cover .whole', {autoAlpha:0}, .35) // 撕之前是完整的一張，看不到裂縫
+    .to('.cover .half.l', {rotation:-5, duration:.22, ease:'power1.in'}, .35)
+    .to('.cover .half.r', {rotation:5, duration:.22, ease:'power1.in'}, .35)
+    .to('.cover .half.l', {rotation:-20, xPercent:-85, duration:.43, ease:'power1.in'}, .57)
+    .to('.cover .half.r', {rotation:20, xPercent:85, duration:.43, ease:'power1.in'}, .57)
+    .set('.cover', {autoAlpha:0}, 1);
+  sealST = seal.scrollTrigger;
   $$('[data-rv]').forEach(el => gsap.from(el, {y:60, opacity:0, duration:1.1, ease:'power3.out', scrollTrigger:{trigger:el, start:'top 88%'}}));
 
   // 書本一本本放上書架
@@ -1280,11 +1300,6 @@ if (motion){
     onComplete(){ $('#books').classList.remove('entering'); }, scrollTrigger:{trigger:'.shelf-wrap', start:'top 82%'}});
   gsap.from('#page', {rotationY:-70, opacity:0, duration:1.2, ease:'power3.out', transformOrigin:'0% 50%', scrollTrigger:{trigger:'#page', start:'top 82%'}});
 
-  // ----- 密函區：整張紙從中間撕開 -----
-  gsap.timeline({scrollTrigger:{trigger:'#seals', start:'top 70%', end:'top 5%', scrub:.8}})
-    .to('.cover .half.l', {xPercent:-75, yPercent:6, rotation:-9, ease:'power2.in'}, 0)
-    .to('.cover .half.r', {xPercent:75, yPercent:10, rotation:8, ease:'power2.in'}, 0)
-    .to('.cover', {opacity:0, duration:.15}, .85);
   // 信一封封落到桌上
   ENVS.forEach(el => { el.style.setProperty('--dy', '0px'); el.style.setProperty('--dr', '0deg'); });
   desk.classList.add('entering');
@@ -1299,7 +1314,9 @@ if (motion){
     addEventListener('pointermove', e => { cx(e.clientX - 3); cy(e.clientY - 31); rx(e.clientX); ry(e.clientY); });
     document.addEventListener('pointerover', e => $('.cursor-ring').classList.toggle('big', !!e.target.closest('a,button')));
   }
-  ['#quiz','#seals'].forEach(s => ScrollTrigger.create({trigger:s, start:'top 40px', end:'bottom 40px', toggleClass:{targets:'.nav', className:'dark'}}));
+  ScrollTrigger.create({trigger:'#quiz', start:'top 40px', end:'bottom 40px', toggleClass:{targets:'.nav', className:'dark'}});
+  // 密函區：紙還蓋著時導覽列用深色字，撕開後才換淺色字
+  ScrollTrigger.create({start:() => sealST.start + (sealST.end - sealST.start)*.75, end:() => sealST.end + $('#seals').offsetHeight - 40, toggleClass:{targets:'.nav', className:'dark'}});
   bindMag();
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
