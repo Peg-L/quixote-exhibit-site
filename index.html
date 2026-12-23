@@ -930,6 +930,18 @@ const RESULTS = {
      mission:"在展場找到這本古書，算算它出版的時候，臺灣是什麼樣子。"},
 };
 for (const k in RESULTS) RESULTS[k].key = k;
+// 每種結果 3 個版本，文字配合 img/card-<型><1-3>.webp；第 1 版用上面的 tag、desc，這裡是第 2、3 版。
+// 核心價值：Q 勇氣與理想、S 忠誠與踏實、D 讓人嚮往的美、R 堅持。Q3 的「我知道我是誰」出自原著上卷第 5 章（Yo sé quién soy）
+const VARIANTS = {
+  Q:[["明知會跌倒，還是選擇出發", "別人先算勝算，你先問這件事對不對。就算被風車掀翻在地，你也會拍拍塵土再上馬。對你來說，真正的失敗是從來沒有出發。"],
+     ["我知道我是誰", "堂吉訶德在書裡說過這句話，你也一樣。讀過的故事沒有停在紙上，而是變成你想成為的人。別人怎麼看，不會改變你的方向。"]],
+  S:[["看得清現實，也願意相信", "你知道那是風車，也記得路上要吃飯，可是你還是跟著出發了。你相信的不是巨人，是身邊那個人。踏實和夢想，在你身上並不衝突。"],
+     ["嘴上勸退，腳步沒離開過", "你會先把危險說清楚，再陪對方一起走。忠誠對你來說不是盲目聽話，而是看見了問題，仍然選擇留下。有你在，理想才走得遠。"]],
+  D:[["讓人願意變好的那道光", "你不必站在隊伍最前面，也能讓人想起自己為什麼出發。你心裡有一個更美的世界，也願意安靜地等它靠近。理想要先被看見，才有人去追。"],
+     ["相信美，世界就多一種樣子", "鏡子照得出模樣，照不出一個人在別人心裡的分量。你懂得從平凡裡看見珍貴，也讓身邊的人相信自己值得。這不是逃避現實，是替現實留一點光。"]],
+  R:[["再累，也沒有丟下過誰", "你不是最快的，也不是最強壯的，可是每一次出發你都在。走過的路寫在你身上，眼神卻還是溫柔。堅持對你來說不是口號，是一步接一步。"],
+     ["一步一步，把夢想馱到遠方", "再大的理想，也要有人載著走。你把大家在意的東西放在背上，不多說，也不半途放下。故事能走到最後，靠的就是這樣的堅持。"]]};
+const verOf = (r, n) => { const v = VARIANTS[r.key][n - 2]; return {art:`img/card-${r.key}${n}.webp`, line:v ? v[0] : r.tag, text:v ? v[1] : r.desc}; };
 // 分享：連結指向 r/<slug>.html（各有自己的預覽圖），s= 記錄從哪個平台分享，轉回首頁時變成 GA 的 utm_source
 const SITE = 'https://peg-l.github.io/quixote-exhibit-site/';
 const SLUG = {Q:'quijote', S:'sancho', D:'dulcinea', R:'rocinante'};
@@ -938,7 +950,7 @@ const shareText = r => `我是${r.name}！你是哪一種吉訶德？`;
 // 從朋友分享的連結進來（r/*.html 轉來，網址帶 ?from=<slug>）
 const friend = RESULTS[Object.keys(SLUG).find(k => SLUG[k] === new URLSearchParams(location.search).get('from'))] || null;
 const qz = $('#qz');
-let step = 0, score = {}, busy = false;
+let step = 0, score = {}, busy = false, picks = [];
 
 function swap(html, after){
   // 選項（.opt）只淡入淡出、不位移，避免換題時按鈕移動造成點錯；動畫期間鎖住點擊
@@ -961,7 +973,7 @@ function renderIntro(){
     <p class="big qa">你是哪一種<br>吉訶德？</p>
     <p class="qa">據說，他是讀了太多騎士小說，才決定出門當騎士的。那你呢？7 題、大約 1 分鐘，測完拿到你的「命定展品」：只給線索，答案要到現場找。</p>
     <div class="actions qa"><button class="btn mag" id="startBtn">開始測驗</button></div></div>`,
-    () => { $('#startBtn').onclick = () => { track('quiz_start'); step = 0; score = {Q:0,S:0,D:0,R:0}; renderQ(); }; bindMag(); });
+    () => { $('#startBtn').onclick = () => { track('quiz_start'); step = 0; score = {Q:0,S:0,D:0,R:0}; picks = []; renderQ(); }; bindMag(); });
 }
 function renderQ(){
   const item = QUESTIONS[step];
@@ -975,7 +987,7 @@ function renderQ(){
 }
 function answer(b){
   if (busy) return; busy = true;
-  score[b.dataset.k]++; step++;
+  score[b.dataset.k]++; picks.push(b.dataset.k); step++;
   b.style.background = 'rgba(255,247,238,.92)'; b.style.color = '#1f1d1a';
   setTimeout(() => { step < QUESTIONS.length ? renderQ() : renderResult(); }, motion ? 150 : 0);
 }
@@ -994,13 +1006,15 @@ async function copyText(t, btn){
     document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   btn.textContent = '已複製 ✓'; setTimeout(() => btn.textContent = '複製連結', 2000);
 }
-// 每種結果有 3 張插圖（img/card-Q1.webp…），隨機出現；同一人重測時不會連續拿到同一張
-function pickArt(r){
-  const all = [1,2,3].map(n => `img/card-${r.key}${n}.webp`).filter(a => a !== r.art);
-  r.art = all[Math.floor(Math.random()*all.length)];
+// 每種結果有 3 個版本（圖＋文字），由作答決定：看「第二多的性格」。同分時取最後選到的那個；7 題全選同一型就用第 1 版
+const SECOND = {Q:{R:1, S:2, D:3}, S:{D:1, Q:2, R:3}, D:{R:1, Q:2, S:3}, R:{S:1, D:2, Q:3}};
+function pickVersion(key){
+  let best = null;
+  picks.forEach(k => { if (k !== key && (!best || score[k] >= score[best])) best = k; }); // 依作答順序掃過，同分時後選的蓋過先選的
+  return best ? SECOND[key][best] : 1;
 }
 function renderResult(){
-  const r = RESULTS[pickResult()]; pickArt(r);
+  const key = pickResult(), r = RESULTS[key]; Object.assign(r, verOf(r, pickVersion(key)));
   track('quiz_complete', {result: r.name});
   swap(`<div class="res">
       <div class="stamp qa"><img src="${r.art}" alt="${r.name}的木刻風插圖" width="720" height="900"><small>EX LIBRIS</small></div>
@@ -1008,9 +1022,9 @@ function renderResult(){
         <div class="tag qa">你的騎士類型是</div>
         <h3 class="qa">${r.name}</h3>
         <div class="es qa">${r.es}</div>
-        <div class="tag qa" style="margin:.5em 0 .9em">「${r.tag}」</div>
+        <div class="tag qa" style="margin:.5em 0 .9em">「${r.line}」</div>
         ${friend ? `<p class="friend qa">${friend === r ? `你和朋友一樣，都是${r.name}！` : `你的朋友是${friend.name}。`}約朋友一起去展場，各自找各自的命定展品吧！</p>` : ''}
-        <p class="qa">${r.desc}</p>
+        <p class="qa">${r.text}</p>
         <div class="box qa"><b>你的命定展品</b><br>${r.relic}</div>
         <div class="box qa"><b>你的現場任務</b><br>${r.mission}</div>
         <div class="actions qa"><button class="btn mag" id="saveBtn">下載我的書名頁</button><button class="btn ghost mag" id="shareBtn" hidden>分享給朋友</button><button class="btn ghost mag" id="againBtn">再測一次</button></div>
@@ -1056,9 +1070,9 @@ async function makeCard(r, useArt = true){
   x.strokeStyle='#1f1d1a'; x.lineWidth=5; x.strokeRect(50,50,W-100,H-100);
   x.lineWidth=1.5; x.strokeRect(68,68,W-136,H-136);
   x.textAlign='center'; x.fillStyle='#1f1d1a';
-  x.font=`italic 40px ${ES}`; wrapText(x, r.es, W/2, 142, W-240, 50);
-  x.font=`26px ${ES}`; x.fillStyle='#55524b'; x.fillText('Andanzas en papel · 2026', W/2, 198);
-  const bw=528, bh=660, bx=W/2-bw/2, by=230;
+  x.font=`italic 40px ${ES}`; wrapText(x, r.es, W/2, 130, W-240, 50);
+  x.font=`26px ${ES}`; x.fillStyle='#55524b'; x.fillText('Andanzas en papel · 2026', W/2, 174);
+  const bw=736, bh=920, bx=W/2-bw/2, by=194; // 插圖 4:5，佔版面主體
   x.fillStyle='#e2853e'; x.fillRect(bx,by,bw,bh);
   x.fillStyle='#e9b86a'; x.fillRect(bx+bw/2,by,bw/2,bh/2); x.fillRect(bx,by+bh/2,bw/2,bh/2);
   x.strokeStyle='#1f1d1a'; x.lineWidth=14; x.strokeRect(bx,by,bw,bh);
@@ -1066,16 +1080,12 @@ async function makeCard(r, useArt = true){
   else { x.fillStyle='#1f1d1a'; x.font=`900 340px ${F}`; x.textBaseline='middle'; x.fillText(r.glyph, W/2, by+bh/2+10); } // 插圖載入失敗時退回大字
   x.fillStyle='#1f1d1a';
   x.textBaseline='alphabetic';
-  x.font=`700 34px ${ES}`; x.fillText('EX LIBRIS', W/2, by+bh+60);
-  x.font=`900 72px ${F}`; x.fillText(`來自臺灣－${r.name}`, W/2, by+bh+160);
-  x.font=`700 40px ${F}`; x.fillStyle='#55524b'; x.fillText(`「${r.tag}」`, W/2, by+bh+230);
-  x.fillStyle='#9b2f1a'; x.font=`900 40px ${F}`; x.fillText('你是哪一種吉訶德？1 分鐘測測看', W/2, H-296);
-  x.fillStyle='#1f1d1a'; x.font=`700 34px ${F}`; x.fillText(SITE.replace(/^https?:\/\/|\/$/g, ''), W/2, H-246);
-  x.strokeStyle='#8a8780'; x.lineWidth=1.5; x.beginPath(); x.moveTo(W/2-150, H-216); x.lineTo(W/2+150, H-216); x.stroke();
-  x.fillStyle='#55524b'; x.font=`700 30px ${F}`; x.fillText('真人版書名頁，到展場拍', W/2, H-172);
+  x.font=`700 30px ${ES}`; x.fillText('EX LIBRIS', W/2, by+bh+46);
+  x.font=`900 80px ${F}`; x.fillText(r.name, W/2, by+bh+130);
+  x.font=`700 40px ${F}`; x.fillStyle='#55524b'; x.fillText(`「${r.line}」`, W/2, by+bh+190);
   x.fillStyle='#1f1d1a'; x.font=`400 30px ${F}`;
-  x.fillText('紙上征途：吉訶德大人的文學冒險', W/2, H-130);
-  x.fillText('國立臺灣文學館 D 展廳｜2026.12.15－2027.03.21', W/2, H-90);
+  x.fillText('紙上征途：吉訶德大人的文學冒險', W/2, H-134);
+  x.fillText('國立臺灣文學館 D 展廳｜2026.12.15－2027.03.21', W/2, H-94);
   try { return await new Promise(res => c.toBlob(res, 'image/png')); }
   catch(e){ if (useArt) return makeCard(r, false); throw e; } // 直接開本機檔案時瀏覽器不准輸出含圖片的畫布，退回大字版
 }
