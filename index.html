@@ -1021,7 +1021,10 @@ function renderResult(){
       $$('.share [data-m]', qz).forEach(el => el.addEventListener('click', () =>
         track('share', {method: el.dataset.m, content_type: 'quiz_result', item_id: SLUG[r.key]})));
       $('#copyBtn').onclick = () => copyText(`${shareText(r)}\n${shareUrl(r,'copy')}`, $('#copyBtn'));
-      if (navigator.canShare) { const sb = $('#shareBtn'); sb.hidden = false; sb.onclick = () => { track('card_share', {result: r.name}); saveCard(r, true); }; } bindMag();
+      // 手機：開系統分享選單；桌機：分享面板不好用，改成複製圖片，到聊天室或貼文按 Ctrl+V 貼上
+      const sb = $('#shareBtn'), desktop = matchMedia('(hover:hover) and (pointer:fine)').matches;
+      if (desktop && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { sb.textContent = '複製圖片'; sb.hidden = false; sb.onclick = () => { track('card_copy', {result: r.name}); copyCard(r, sb); }; }
+      else if (!desktop && navigator.canShare) { sb.hidden = false; sb.onclick = () => { track('card_share', {result: r.name}); saveCard(r, true); }; } bindMag();
       if (motion) gsap.from('.stamp', {rotation:-25, scale:1.6, opacity:0, duration:.9, ease:'back.out(1.6)', delay:.1});
       setTimeout(() => getCard(r), 1200); }); // 印章動畫後先在背景把結果卡做好，按下載時不用等
   scrollToEl($('#quiz'));
@@ -1060,11 +1063,20 @@ async function makeCard(r){
   x.font=`700 34px ${ES}`; x.fillText('EX LIBRIS', W/2, by+bh+60);
   x.font=`900 72px ${F}`; x.fillText(`來自臺灣－${r.name}`, W/2, by+bh+160);
   x.font=`700 40px ${F}`; x.fillStyle='#55524b'; x.fillText(`「${r.tag}」`, W/2, by+bh+230);
-  x.fillStyle='#c4553f'; x.font=`700 34px ${F}`; x.fillText('真人版書名頁，到展場拍', W/2, H-200);
+  x.fillStyle='#9b2f1a'; x.font=`900 40px ${F}`; x.fillText('你是哪一種吉訶德？1 分鐘測測看', W/2, H-296);
+  x.fillStyle='#1f1d1a'; x.font=`700 34px ${F}`; x.fillText(SITE.replace(/^https?:\/\/|\/$/g, ''), W/2, H-246);
+  x.strokeStyle='#8a8780'; x.lineWidth=1.5; x.beginPath(); x.moveTo(W/2-150, H-216); x.lineTo(W/2+150, H-216); x.stroke();
+  x.fillStyle='#55524b'; x.font=`700 30px ${F}`; x.fillText('真人版書名頁，到展場拍', W/2, H-172);
   x.fillStyle='#1f1d1a'; x.font=`400 30px ${F}`;
-  x.fillText('紙上征途：吉訶德大人的文學冒險', W/2, H-145);
-  x.fillText('國立臺灣文學館 D 展廳｜2026.12.15－2027.03.21', W/2, H-100);
+  x.fillText('紙上征途：吉訶德大人的文學冒險', W/2, H-130);
+  x.fillText('國立臺灣文學館 D 展廳｜2026.12.15－2027.03.21', W/2, H-90);
   return new Promise(res => c.toBlob(res, 'image/png'));
+}
+async function copyCard(r, btn){
+  let ok = true;
+  try { await navigator.clipboard.write([new ClipboardItem({'image/png': getCard(r)})]); } // 直接放 Promise，Safari 才允許
+  catch(e){ ok = false; }
+  btn.textContent = ok ? '已複製，去貼上 ✓' : '複製失敗，請改用下載'; setTimeout(() => btn.textContent = '複製圖片', 2600);
 }
 async function saveCard(r, share){
   const blob = await getCard(r);
