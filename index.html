@@ -316,6 +316,9 @@ html.from-friend .scroll-hint{display:none}
 .stage .wrap{position:relative;z-index:1}
 .cover{display:none}
 /* 「密函・勿拆」：一張蓋住整個畫面的紙，先停住讓人讀完，再從上往下撕開 */
+/* 密函區用 sticky 定住：滑到頂端才停、多滑 1.5 個畫面後放開，位置由版面決定，上方內容變高變矮都不會錯位 */
+html.motion .seal-pin::after{content:"";display:block;height:150vh;height:calc((100svh + var(--tb))*1.5)}
+html.motion .seal-pin > .stage{position:sticky;top:0}
 html.motion .cover{display:block;position:absolute;left:0;right:0;top:0;height:calc(100vh + var(--tb));height:calc(100svh + var(--tb));z-index:8;pointer-events:none;overflow:hidden}
 .cover .half,.cover .whole{position:absolute;inset:-16%} /* 比畫面大一圈，旋轉時四角不會露底 */
 .cover .half{will-change:transform;filter:drop-shadow(0 8px 14px rgba(10,5,0,.45))}
@@ -625,6 +628,7 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
 </section>
 
 <!-- ================= 封蠟密函 ================= -->
+<div class="seal-pin">
 <section class="stage" id="seals">
   <div class="tear" data-color="#2b2a2e" data-seed="27"></div>
   <div class="cover" aria-hidden="true">
@@ -646,6 +650,7 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
     </div>
   </div>
 </section>
+</div>
 
 <!-- ================= 行前資訊 ================= -->
 <section class="visit" id="visit">
@@ -1254,8 +1259,6 @@ if (motion){
   const spins = $$('.rot').map(g => gsap.to(g, {rotation:360, transformOrigin:'50% 50%', duration:22, repeat:-1, ease:'none'}));
   ScrollTrigger.create({onUpdate(self){ const v = Math.min(Math.abs(self.getVelocity())/400, 8);
     spins.forEach(s => gsap.to(s, {timeScale:1 + v, duration:.3, overwrite:true})); }});
-  // 頁面進度條
-  gsap.to('.progressbar', {scaleX:1, ease:'none', scrollTrigger:{start:0, end:'max', scrub:true}});
 
   // 標題逐字
   $$('.chars').forEach(el => el.innerHTML = [...el.textContent].map(c => `<span>${c}</span>`).join(''));
@@ -1316,8 +1319,8 @@ if (motion){
     gsap.to(mq, {timeScale: v < 0 ? Math.min(-1, v) : Math.max(1, v), duration:.25, overwrite:true}); }});
 
   // 一般區塊浮現
-  // ----- 密函區：畫面釘住，前 35% 停著讓人讀，之後從上往下撕開（要排在下面各觸發點之前建立，位置才會算進釘住的距離） -----
-  const seal = gsap.timeline({defaults:{ease:'none'}, scrollTrigger:{trigger:'#seals', start:'top top', end:'+=150%', pin:true, scrub:.5}})
+  // ----- 密函區：畫面釘住，前 35% 停著讓人讀，之後從上往下撕開（定住由 CSS sticky 負責，這裡只依即時位置播放撕開進度） -----
+  const seal = gsap.timeline({defaults:{ease:'none'}, paused:true})
     .set('.cover .half', {transformOrigin:'50% 108%'}, 0)
     .set('.cover .whole', {autoAlpha:0}, .35) // 撕之前是完整的一張，看不到裂縫
     .to('.cover .half.l', {rotation:-5, duration:.22, ease:'power1.in'}, .35)
@@ -1325,8 +1328,22 @@ if (motion){
     .to('.cover .half.l', {rotation:-20, xPercent:-85, duration:.43, ease:'power1.in'}, .57)
     .to('.cover .half.r', {rotation:20, xPercent:85, duration:.43, ease:'power1.in'}, .57)
     .set('.cover', {autoAlpha:0}, 1);
-  sealST = seal.scrollTrigger;
-  $$('[data-rv]').forEach(el => gsap.from(el, {y:60, opacity:0, duration:1.1, ease:'power3.out', scrollTrigger:{trigger:el, start:'top 88%'}}));
+  const sealPin = $('.seal-pin'), sealEl = $('#seals'), navEl = $('.nav'), quizEl = $('#quiz'), bar = $('.progressbar');
+  const sealDist = () => sealPin.offsetHeight - sealEl.offsetHeight;
+  sealST = {get end(){ return sealPin.getBoundingClientRect().top + scrollY + sealDist(); }};
+  // 每一格都看「現在」的位置，不存事先量好的數字
+  let sealP = -1;
+  gsap.ticker.add(() => {
+    const p = Math.min(1, Math.max(0, -sealPin.getBoundingClientRect().top / sealDist()));
+    if (p !== sealP){ sealP = p; gsap.to(seal, {progress:p, duration:.5, ease:'power3.out', overwrite:true}); }
+    const q = quizEl.getBoundingClientRect(), k = sealEl.getBoundingClientRect();
+    // 導覽列：測驗區用淺色字；密函區等紙撕開後才換淺色字
+    navEl.classList.toggle('dark', (q.top <= 40 && q.bottom > 40) || (k.top <= 40 && k.bottom > 40 && p > .75));
+    gsap.set(bar, {scaleX:Math.min(1, Math.max(0, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)))});
+  });
+  // 進到畫面才播放一次（用瀏覽器的可見偵測，不受頁面高度變化影響）
+  const whenSeen = (el, tw, m) => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); tw.play(); } }, {rootMargin:`0px 0px -${m}% 0px`}); io.observe(el); };
+  $$('[data-rv]').forEach(el => whenSeen(el, gsap.from(el, {y:60, opacity:0, duration:1.1, ease:'power3.out', paused:true}), 5));
 
   // 書本一本本放上書架
   $('#books').classList.add('entering');
@@ -1337,8 +1354,8 @@ if (motion){
   // 信一封封落到桌上
   ENVS.forEach(el => { el.style.setProperty('--dy', '0px'); el.style.setProperty('--dr', '0deg'); });
   desk.classList.add('entering');
-  gsap.from(ENVS, {'--dy':'-180px', '--dr':i => (i % 2 ? 14 : -14) + 'deg', opacity:0, duration:1, stagger:.12, ease:'power3.out',
-    onComplete(){ desk.classList.remove('entering'); }, scrollTrigger:{trigger:'#envs', start:'top 80%'}});
+  whenSeen(desk, gsap.from(ENVS, {'--dy':'-180px', '--dr':i => (i % 2 ? 14 : -14) + 'deg', opacity:0, duration:1, stagger:.12, ease:'power3.out',
+    onComplete(){ desk.classList.remove('entering'); }, paused:true}), 20);
 
   // ----- 羽毛筆游標 -----
   if (matchMedia('(pointer:fine)').matches){
@@ -1348,18 +1365,8 @@ if (motion){
     addEventListener('pointermove', e => { cx(e.clientX - 3); cy(e.clientY - 31); rx(e.clientX); ry(e.clientY); });
     document.addEventListener('pointerover', e => $('.cursor-ring').classList.toggle('big', !!e.target.closest('a,button')));
   }
-  ScrollTrigger.create({trigger:'#quiz', start:'top 40px', end:'bottom 40px', toggleClass:{targets:'.nav', className:'dark'}});
-  // 密函區：紙還蓋著時導覽列用深色字，撕開後才換淺色字
-  ScrollTrigger.create({start:() => sealST.start + (sealST.end - sealST.start)*.75, end:() => sealST.end + $('#seals').offsetHeight - 40, toggleClass:{targets:'.nav', className:'dark'}});
   bindMag();
   document.fonts.ready.then(() => ScrollTrigger.refresh());
-  // 密函區上方的內容變高或變矮時（例如測驗換題、顯示結果），重算後面固定畫面的位置，否則密函會提早撕開、上方空一大塊。
-  // refresh(true)：正在捲動時先等停下來再算，畫面才不會跳
-  let rfT = 0; const rfH = new Map();
-  const ro = new ResizeObserver(es => { let ch = false;
-    es.forEach(e => { const h = e.target.offsetHeight; if (rfH.has(e.target) && Math.abs(rfH.get(e.target) - h) > 1) ch = true; rfH.set(e.target, h); });
-    if (ch){ clearTimeout(rfT); rfT = setTimeout(() => ScrollTrigger.refresh(true), 150); } });
-  $$('#prologue,#library,#quiz').forEach(el => ro.observe(el));
 }
 </script>
 </body>
